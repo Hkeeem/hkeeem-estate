@@ -17,12 +17,12 @@ export const AlhkmyStoreView: React.FC = () => {
   const handleRefresh = () => {
     setIframeKey((prev) => prev + 1);
     setIsLoading(true);
-    showToast('🔄 جاري إعادة تحميل متجر الحكيمي...');
+    showToast('🔄 جاري إعادة تحميل متجر حكيم الذكي...');
   };
 
   const handleOpenExternal = () => {
     window.open(storeUrl, '_blank', 'noopener,noreferrer');
-    showToast('🚀 تم فتح متجر الحكيمي في نافذة جديدة.');
+    showToast('🚀 تم فتح متجر حكيم الذكي في نافذة جديدة.');
   };
 
   return (
@@ -44,7 +44,7 @@ export const AlhkmyStoreView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl sm:text-2xl font-black text-amber-300">
-                  {language === 'ar' ? 'متجر الحكيمي الإلكتروني' : 'Alhkmy Store'}
+                  {language === 'ar' ? 'متجر حكيم الذكي' : 'Hakim Smart Store'}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black border border-emerald-500/40 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-emerald-400" />
@@ -53,8 +53,8 @@ export const AlhkmyStoreView: React.FC = () => {
               </div>
               <p className="text-xs text-slate-300 font-medium mt-1 max-w-2xl">
                 {language === 'ar'
-                  ? 'منصة الحكيمي الشاملة للحلول والمنتجات العقارية والتثمين والخدمات التدريبية المتقدمة'
-                  : 'Alhkmy platform for real estate appraisal solutions, educational products, and consulting.'}
+                  ? 'المنصة الشاملة للحلول والمنتجات العقارية والتثمين والخدمات المتقدمة'
+                  : 'Hakim Smart Store for real estate solutions, appraisal products, and advanced services.'}
               </p>
             </div>
           </div>
@@ -176,7 +176,7 @@ export const AlhkmyStoreView: React.FC = () => {
             </div>
             <div>
               <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                جاري الاتصال بـ متجر الحكيمي...
+                جاري الاتصال بـ متجر حكيم الذكي...
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 تطبيق alhkmystore.lovable.app قيد التحميل في الإطار المباشر
@@ -189,7 +189,7 @@ export const AlhkmyStoreView: React.FC = () => {
         <iframe
           key={iframeKey}
           src={storeUrl}
-          title="Alhkmy Store - متجر الحكيمي"
+          title="Hakim Smart Store - متجر حكيم الذكي"
           className="w-full flex-1 min-h-[650px] border-0"
           onLoad={() => setIsLoading(false)}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

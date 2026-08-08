@@ -1,10 +1,12 @@
 import React from 'react';
 import { 
   User, ShieldCheck, Heart, Building2, Globe, Sun, Moon, 
-  MessageCircle, Sparkles, LogOut, ChevronLeft, Award, Flame, Layers, Store, ExternalLink
+  MessageCircle, Sparkles, LogOut, ChevronLeft, Award, Flame, Layers, Store, ExternalLink,
+  LayoutDashboard, FileText, Lock
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DailyStudyChart } from './DailyStudyChart';
+import { BadgeSystem } from './BadgeSystem';
 
 export const ProfileView: React.FC = () => {
   const { 
@@ -144,6 +146,9 @@ export const ProfileView: React.FC = () => {
       {/* Daily Study Activity Recharts Chart */}
       <DailyStudyChart />
 
+      {/* Flashcard & Study Goal Reward Badge System */}
+      <BadgeSystem />
+
       {/* Settings List */}
       <div className="bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-1 text-xs font-bold text-slate-800 dark:text-slate-200">
         
@@ -183,6 +188,42 @@ export const ProfileView: React.FC = () => {
           <div className="flex items-center gap-3">
             <MessageCircle className="w-4 h-4 text-teal-500" />
             <span>إرسال تقييم أو ملحوظة</span>
+          </div>
+          <ChevronLeft className="w-4 h-4 text-slate-400" />
+        </div>
+
+        {/* Admin Dashboard */}
+        <div 
+          onClick={() => setActiveTab('dashboard')}
+          className="flex items-center justify-between p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <LayoutDashboard className="w-4 h-4 text-indigo-500" />
+            <span>لوحة التحكم الإدارية</span>
+          </div>
+          <ChevronLeft className="w-4 h-4 text-slate-400" />
+        </div>
+
+        {/* Terms and Conditions */}
+        <div 
+          onClick={() => setActiveTab('terms')}
+          className="flex items-center justify-between p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <FileText className="w-4 h-4 text-emerald-500" />
+            <span>الشروط والأحكام</span>
+          </div>
+          <ChevronLeft className="w-4 h-4 text-slate-400" />
+        </div>
+
+        {/* Privacy Policy */}
+        <div 
+          onClick={() => setActiveTab('privacy')}
+          className="flex items-center justify-between p-3.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <Lock className="w-4 h-4 text-teal-500" />
+            <span>سياسة الخصوصية</span>
           </div>
           <ChevronLeft className="w-4 h-4 text-slate-400" />
         </div>

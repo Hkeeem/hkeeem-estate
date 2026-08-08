@@ -1,14 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Flashcard, FlashcardDeck } from '../types';
 import { QuizMode } from './QuizMode';
 import { LeaderboardView } from './LeaderboardView';
 import { DailyStudyChart } from './DailyStudyChart';
 import { QuizHistory } from './QuizHistory';
+import { DeckShareModal } from './DeckShareModal';
+import { DeckImportModal } from './DeckImportModal';
+import { CsvImportModal } from './CsvImportModal';
+import { VoiceInputButton } from './VoiceInputButton';
 import { 
   Layers, Plus, Trash2, Edit3, RotateCw, CheckCircle2, XCircle, 
   Sparkles, BookOpen, Brain, Zap, ChevronRight, ChevronLeft, 
-  HelpCircle, Lightbulb, RefreshCw, Trophy, FolderPlus, Tag, ArrowRight, Save, Award, Search, X, Flame, Calendar, Check, History
+  HelpCircle, Lightbulb, RefreshCw, Trophy, FolderPlus, Tag, ArrowRight, Save, Award, Search, X, Flame, Calendar, Check, History, Share2, Import, Upload, BarChart3, FileSpreadsheet
 } from 'lucide-react';
 
 export const DeckBuilder: React.FC = () => {
@@ -25,11 +29,31 @@ export const DeckBuilder: React.FC = () => {
     recordStudySession
   } = useApp();
 
-  // Navigation mode: 'list' (view all decks), 'builder' (create or edit a deck), 'study' (interactive flip study), 'quiz' (testing mode), 'leaderboard' (high scores), 'history' (past session logs)
-  const [mode, setMode] = useState<'list' | 'builder' | 'study' | 'quiz' | 'leaderboard' | 'history'>('list');
+  // Navigation mode: 'list' (view all decks), 'builder' (create or edit a deck), 'study' (interactive flip study), 'quiz' (testing mode), 'leaderboard' (high scores), 'history' (past session logs), 'mastery' (card mastery dashboard)
+  const [mode, setMode] = useState<'list' | 'builder' | 'study' | 'quiz' | 'leaderboard' | 'history' | 'mastery'>('list');
 
   // Search filter query for decks list
   const [deckSearchQuery, setDeckSearchQuery] = useState('');
+
+  // Share & Import Modal states
+  const [shareModalDeck, setShareModalDeck] = useState<FlashcardDeck | null>(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
+  const [initialImportCode, setInitialImportCode] = useState('');
+
+  // Detect URL parameter for share code / direct import link
+  useEffect(() => {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const importParam = searchParams.get('import_deck') || searchParams.get('deck_code');
+      if (importParam) {
+        setInitialImportCode(decodeURIComponent(importParam));
+        setIsImportModalOpen(true);
+      }
+    } catch (e) {
+      console.error('Error parsing import URL param:', e);
+    }
+  }, []);
 
   // Currently editing deck ID (null if creating a new one)
   const [editingDeckId, setEditingDeckId] = useState<string | null>(null);
@@ -334,6 +358,18 @@ export const DeckBuilder: React.FC = () => {
             </button>
 
             <button
+              onClick={() => setMode('mastery')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+                mode === 'mastery'
+                  ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 shadow-md shadow-amber-500/20'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
+              <span>{language === 'ar' ? 'لوحة الإتقان 📊' : 'Mastery Dashboard'}</span>
+            </button>
+
+            <button
               onClick={() => setMode('quiz')}
               className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
                 mode === 'quiz'
@@ -508,6 +544,24 @@ export const DeckBuilder: React.FC = () => {
                 </div>
 
                 <button
+                  onClick={() => setIsCsvModalOpen(true)}
+                  className="py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black border border-emerald-500/30 transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+                  title="رفع واستيراد بطاقات جماعياً من ملف CSV أو Excel"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-500 stroke-[2.5]" />
+                  <span>{language === 'ar' ? 'استيراد CSV' : 'Import CSV'}</span>
+                </button>
+
+                <button
+                  onClick={() => setIsImportModalOpen(true)}
+                  className="py-2 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-black border border-amber-500/30 transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm"
+                  title="استيراد مجموعة بطاقات تعليمية عبر كود أو رابط"
+                >
+                  <Import className="w-4 h-4 text-amber-400 stroke-[2.5]" />
+                  <span>{language === 'ar' ? 'استيراد كود' : 'Import Code'}</span>
+                </button>
+
+                <button
                   onClick={handleStartNewDeck}
                   className="py-2 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-xs font-black shadow-md shadow-amber-500/20 hover:scale-[1.02] transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
@@ -602,6 +656,35 @@ export const DeckBuilder: React.FC = () => {
                         </p>
                       )}
                     </div>
+
+                    {/* Mini Deck Mastery Progress Bar */}
+                    {(() => {
+                      const deckCards = deck.cards;
+                      const masteredCount = deckCards.filter((c) => {
+                        const attempted = c.timesAttempted || 0;
+                        const correct = c.timesCorrect || 0;
+                        return attempted > 0 && (correct / attempted) >= 0.8;
+                      }).length;
+                      const masteryPct = deckCards.length > 0 ? Math.round((masteredCount / deckCards.length) * 100) : 0;
+
+                      return (
+                        <div className="space-y-1.5 pt-1">
+                          <div className="flex items-center justify-between text-[11px] font-bold">
+                            <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                              <span>نسبة إتقان الأسئلة:</span>
+                            </span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-mono font-black">{masteryPct}% ({masteredCount}/{deckCards.length})</span>
+                          </div>
+                          <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                            <div 
+                              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
+                              style={{ width: `${masteryPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Deck Card Bottom Actions */}
@@ -621,6 +704,14 @@ export const DeckBuilder: React.FC = () => {
                     >
                       <Award className="w-4 h-4" />
                       <span>{language === 'ar' ? 'اختبار' : 'Quiz'}</span>
+                    </button>
+
+                    <button
+                      onClick={() => setShareModalDeck(deck)}
+                      className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-amber-500 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 transition-all cursor-pointer border border-amber-500/20"
+                      title="توليد كود ورابط مشاركة لهذه المجموعة"
+                    >
+                      <Share2 className="w-4 h-4" />
                     </button>
 
                     <button
@@ -687,9 +778,19 @@ export const DeckBuilder: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2 space-y-1">
-                    <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
-                      عنوان المجموعة *
-                    </label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                        عنوان المجموعة *
+                      </label>
+                      <VoiceInputButton
+                        label="إملاء العنوان"
+                        title="إملاء عنوان المجموعة بصوتك"
+                        onTranscript={(text) => {
+                          setDeckTitle((prev) => (prev ? `${prev} ${text}` : text));
+                          showToast(`🎤 تم إملاء العنوان: "${text}"`);
+                        }}
+                      />
+                    </div>
                     <input
                       type="text"
                       value={deckTitle}
@@ -718,9 +819,19 @@ export const DeckBuilder: React.FC = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
-                    وصف مختصر للمجموعة (اختياري)
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                      وصف مختصر للمجموعة (اختياري)
+                    </label>
+                    <VoiceInputButton
+                      label="إملاء الوصف"
+                      title="إملاء وصف المجموعة بصوتك"
+                      onTranscript={(text) => {
+                        setDeckDescription((prev) => (prev ? `${prev} ${text}` : text));
+                        showToast(`🎤 تم إملاء الوصف: "${text}"`);
+                      }}
+                    />
+                  </div>
                   <input
                     type="text"
                     value={deckDescription}
@@ -753,40 +864,70 @@ export const DeckBuilder: React.FC = () => {
 
                 {/* Front Side Input */}
                 <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
-                    <span>الوجه الأمامي للبطاقة (السؤال / المصطلح) *</span>
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-amber-400" />
+                      <span>الوجه الأمامي للبطاقة (السؤال / المصطلح) *</span>
+                    </label>
+                    <VoiceInputButton
+                      label="إملاء السؤال صوتاً"
+                      title="تحدث لإملاء السؤال أو المصطلح مباشرة"
+                      onTranscript={(text) => {
+                        setCardFront((prev) => (prev ? `${prev} ${text}` : text));
+                        showToast(`🎤 تم إملاء السؤال: "${text}"`);
+                      }}
+                    />
+                  </div>
                   <textarea
                     rows={2}
                     value={cardFront}
                     onChange={(e) => setCardFront(e.target.value)}
-                    placeholder="أدخل السؤال أو المصطلح المراد حفظه..."
+                    placeholder="أدخل السؤال أو المصطلح المراد حفظه (أو انقر زر الميكروفون للإملاء الصوتي)..."
                     className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:border-amber-400 resize-none"
                   />
                 </div>
 
                 {/* Back Side Input */}
                 <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span>الوجه الخلفي للبطاقة (الإجابة / الشرح والتوضيح) *</span>
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                      <span>الوجه الخلفي للبطاقة (الإجابة / الشرح والتوضيح) *</span>
+                    </label>
+                    <VoiceInputButton
+                      label="إملاء الإجابة صوتاً"
+                      title="تحدث لإملاء الإجابة أو الشرح التفصيلي بصوتك"
+                      onTranscript={(text) => {
+                        setCardBack((prev) => (prev ? `${prev} ${text}` : text));
+                        showToast(`🎤 تم إملاء الإجابة: "${text}"`);
+                      }}
+                    />
+                  </div>
                   <textarea
                     rows={3}
                     value={cardBack}
                     onChange={(e) => setCardBack(e.target.value)}
-                    placeholder="أدخل الإجابة الصحيحة أو الشرح التفصيلي للوجه الخلفي..."
+                    placeholder="أدخل الإجابة الصحيحة أو الشرح التفصيلي (أو انقر زر الميكروفون للإملاء الصوتي)..."
                     className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-emerald-400 resize-none"
                   />
                 </div>
 
                 {/* Hint Input */}
                 <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
-                    <span>تلميح مساعد (اختياري)</span>
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                      <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                      <span>تلميح مساعد (اختياري)</span>
+                    </label>
+                    <VoiceInputButton
+                      label="إملاء التلميح"
+                      title="تحدث لإملاء التلميح الصوتي"
+                      onTranscript={(text) => {
+                        setCardHint((prev) => (prev ? `${prev} ${text}` : text));
+                        showToast(`🎤 تم إملاء التلميح: "${text}"`);
+                      }}
+                    />
+                  </div>
                   <input
                     type="text"
                     value={cardHint}
@@ -1143,6 +1284,26 @@ export const DeckBuilder: React.FC = () => {
           }}
         />
       )}
+
+      {/* SHARE DECK MODAL */}
+      <DeckShareModal
+        deck={shareModalDeck}
+        isOpen={!!shareModalDeck}
+        onClose={() => setShareModalDeck(null)}
+      />
+
+      {/* IMPORT DECK MODAL */}
+      <DeckImportModal
+        isOpen={isImportModalOpen}
+        initialCode={initialImportCode}
+        onClose={() => {
+          setIsImportModalOpen(false);
+          setInitialImportCode('');
+        }}
+        onImportSuccess={(newDeck) => {
+          setMode('list');
+        }}
+      />
 
     </div>
   );

@@ -25,6 +25,8 @@ interface AppContextType {
   setIsPro: (val: boolean) => void;
   isAssistantOpen: boolean;
   setIsAssistantOpen: (open: boolean) => void;
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (open: boolean) => void;
   isSubscriptionOpen: boolean;
   setIsSubscriptionOpen: (open: boolean) => void;
   isFeedbackOpen: boolean;
@@ -65,6 +67,13 @@ interface AppContextType {
   lastStudyDate: string;
   studyHistoryDates: string[];
   recordStudySession: () => void;
+
+  // Property Comparison State
+  comparedPropertyIds: string[];
+  toggleCompareProperty: (id: string) => void;
+  clearCompareProperties: () => void;
+  isCompareModalOpen: boolean;
+  setIsCompareModalOpen: (open: boolean) => void;
 }
 
 const defaultFilters: FilterState = {
@@ -425,11 +434,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`🔥 تم تسجيل جلسة دراسة جديدة! تتابع دراستك اليومية: ${newStreak} أيام متتالية!`);
   };
 
+  // Property Comparison State
+  const [comparedPropertyIds, setComparedPropertyIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('aqar_compared_properties');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState<boolean>(false);
+
+  const toggleCompareProperty = (id: string) => {
+    setComparedPropertyIds((prev) => {
+      let updated: string[];
+      if (prev.includes(id)) {
+        updated = prev.filter((item) => item !== id);
+        showToast('تم إزالة العقار من القائمة المحددة للمقارنة');
+      } else {
+        if (prev.length >= 4) {
+          showToast('⚠️ يمكنك مقارنة حتى 4 عقارات كحد أقصى في وقت واحد');
+          return prev;
+        }
+        updated = [...prev, id];
+        showToast(`⚖️ تم إضافة العقار للمقارنة (${updated.length}/4)`);
+      }
+      localStorage.setItem('aqar_compared_properties', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const clearCompareProperties = () => {
+    setComparedPropertyIds([]);
+    localStorage.removeItem('aqar_compared_properties');
+    showToast('تم إلغاء تحديد جميع العقارات للمقارنة');
+  };
+
   const [language, setLanguage] = useState<'ar' | 'en'>('ar');
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [isPro, setIsPro] = useState<boolean>(true);
   
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSubscriptionOpen, setIsSubscriptionOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
@@ -656,6 +702,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsPro,
         isAssistantOpen,
         setIsAssistantOpen,
+        isSidebarOpen,
+        setIsSidebarOpen,
         isSubscriptionOpen,
         setIsSubscriptionOpen,
         isFeedbackOpen,
@@ -683,7 +731,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         studyStreak,
         lastStudyDate,
         studyHistoryDates,
-        recordStudySession
+        recordStudySession,
+        comparedPropertyIds,
+        toggleCompareProperty,
+        clearCompareProperties,
+        isCompareModalOpen,
+        setIsCompareModalOpen
       }}
     >
       <div dir={language === 'ar' ? 'rtl' : 'ltr'} className={theme === 'dark' ? 'dark' : ''}>

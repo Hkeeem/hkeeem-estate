@@ -1,6 +1,6 @@
 {
   "name": "الذكاء العقاري - منصة العقارات الذكية",
   "description": "منصة الذكاء العقاري الرائدة للبحث عن العقارات وتصنيفها وتقييمها بالذكاء الاصطناعي مع تحليلات السوق والخريطة التفاعلية.",
-  "requestFramePermissions": ["geolocation"],
+  "requestFramePermissions": ["geolocation", "microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

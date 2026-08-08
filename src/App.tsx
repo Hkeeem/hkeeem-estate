@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
+import { Sidebar } from './components/Sidebar';
 import { BottomNav } from './components/BottomNav';
 import { CategoryFilter } from './components/CategoryFilter';
 import { SearchBar } from './components/SearchBar';
@@ -16,6 +17,11 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { ProfileView } from './components/ProfileView';
 import { DeckBuilder } from './components/DeckBuilder';
 import { AlhkmyStoreView } from './components/AlhkmyStoreView';
+import { SaudiOfficialServicesView } from './components/SaudiOfficialServicesView';
+import { AdminDashboardView } from './components/AdminDashboardView';
+import { TermsAndPrivacyView } from './components/TermsAndPrivacyView';
+import { ComparePropertiesModal } from './components/ComparePropertiesModal';
+import { CompareFloatingBar } from './components/CompareFloatingBar';
 import { Building2, Heart, Sparkles, AlertCircle, Bell, X, Flame, Eye, ArrowRight } from 'lucide-react';
 
 const MainContent: React.FC = () => {
@@ -29,6 +35,8 @@ const MainContent: React.FC = () => {
     toastMessage, 
     richToast,
     dismissRichToast,
+    isCompareModalOpen,
+    setIsCompareModalOpen,
     t 
   } = useApp();
 
@@ -246,6 +254,18 @@ const MainContent: React.FC = () => {
         {/* ALHKMY STORE VIEW */}
         {activeTab === 'alhkmy_store' && <AlhkmyStoreView />}
 
+        {/* SAUDI OFFICIAL SERVICES VIEW */}
+        {activeTab === 'saudi_services' && <SaudiOfficialServicesView />}
+
+        {/* ADMIN DASHBOARD VIEW */}
+        {activeTab === 'dashboard' && <AdminDashboardView />}
+
+        {/* TERMS AND CONDITIONS VIEW */}
+        {activeTab === 'terms' && <TermsAndPrivacyView initialTab="terms" />}
+
+        {/* PRIVACY POLICY VIEW */}
+        {activeTab === 'privacy' && <TermsAndPrivacyView initialTab="privacy" />}
+
       </main>
 
       {/* Property Detail Modal */}
@@ -264,6 +284,15 @@ const MainContent: React.FC = () => {
 
       {/* Feedback Modal */}
       <FeedbackModal />
+
+      {/* Compare Floating Bar & Modal */}
+      <CompareFloatingBar />
+      {isCompareModalOpen && (
+        <ComparePropertiesModal onClose={() => setIsCompareModalOpen(false)} />
+      )}
+
+      {/* Side Navigation Drawer */}
+      <Sidebar />
 
       {/* Bottom Nav Bar */}
       <BottomNav />

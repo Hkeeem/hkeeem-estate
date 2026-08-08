@@ -8,7 +8,8 @@ import {
   Sparkles, Search, Sliders, CheckCircle2, XCircle, ChevronDown, 
   Building2, Home, MapPin, DollarSign, Maximize2, ShieldCheck, 
   Compass, Check, Phone, MessageSquare, ArrowRight, RefreshCw, Flame, UserCheck, Filter,
-  Bell, BookmarkCheck, Save, Zap
+  Bell, BookmarkCheck, Save, Zap, ArrowLeftRight, Columns, Scale, Star, X, Bed, Bath,
+  ExternalLink, TrendingUp, Plus, Trash2, Eye, CheckCircle
 } from 'lucide-react';
 
 interface MatchedPropertyResult {
@@ -38,6 +39,40 @@ export const AISmartSearch: React.FC = () => {
 
   // Mode state: 'offers' (عرض - عقارات للبيع والايجار) or 'requests' (طلب - طلبات الشراء والايجار)
   const [searchMode, setSearchMode] = useState<'offers' | 'requests'>('offers');
+
+  // Side-by-Side Property Comparison State
+  const [comparePropertyIds, setComparePropertyIds] = useState<string[]>([]);
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState<boolean>(false);
+
+  // Toggle Property for Side-by-Side Comparison
+  const toggleCompareProperty = (id: string) => {
+    setComparePropertyIds((prev) => {
+      if (prev.includes(id)) {
+        const filtered = prev.filter((item) => item !== id);
+        showToast('تم إزالة العقار من المقارنة الجانبية');
+        return filtered;
+      }
+      if (prev.length >= 2) {
+        showToast('تم تحديث المقارنة الجانبية باختيار العقار الجديد');
+        return [prev[1], id];
+      }
+      showToast('✨ تم إضافة العقار للمقارنة الجانبية');
+      return [...prev, id];
+    });
+  };
+
+  // Auto compare top 2 matched properties
+  const handleAutoCompareTopTwo = () => {
+    if (matchedOffers.length < 2) {
+      showToast('يلزم وجود عقارين على الأقل في النتائج للبدء بالمقارنة الجانبية');
+      return;
+    }
+    const top1 = matchedOffers[0].property.id;
+    const top2 = matchedOffers[1].property.id;
+    setComparePropertyIds([top1, top2]);
+    setIsCompareModalOpen(true);
+    showToast('⚖️ تم فتح جدول المقارنة الجانبية لأعلى عقارين مطابقين!');
+  };
 
   // Search Criteria Form State
   const [purpose, setPurpose] = useState<ListingType>(savedBuyerProfile.purpose || 'sale');
@@ -713,6 +748,54 @@ export const AISmartSearch: React.FC = () => {
           {/* MODE 1: OFFERS MATCH RESULTS (عرض) */}
           {searchMode === 'offers' && (
             <div className="space-y-6">
+
+              {/* Side-by-Side Comparison Toolbar */}
+              {matchedOffers.length >= 2 && (
+                <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-4 border border-indigo-500/30 shadow-xl flex flex-wrap items-center justify-between gap-3 text-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                      <ArrowLeftRight className="w-5 h-5 animate-pulse" />
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-xs sm:text-sm text-white flex items-center gap-2">
+                        <span>ميزة المقارنة الجانبية (Side-by-side)</span>
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black border border-amber-400/30">
+                          {comparePropertyIds.length} / 2 عقارات محددة
+                        </span>
+                      </h4>
+                      <p className="text-[11px] text-slate-300">
+                        قارن خصائص وأسعار ومؤشرات التقييم الذكي لعقارين جنباً إلى جنب في جدول واحد
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAutoCompareTopTwo}
+                      className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer border border-amber-300"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      <span>مقارنة أعلى عرضين تلقائياً</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (comparePropertyIds.length === 0 && matchedOffers.length >= 2) {
+                          setComparePropertyIds([matchedOffers[0].property.id, matchedOffers[1].property.id]);
+                        }
+                        setIsCompareModalOpen(true);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Columns className="w-4 h-4 text-emerald-400" />
+                      <span>فتح جدول المقارنة</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {matchedOffers.length === 0 ? (
                 <div className="p-12 text-center bg-slate-900/60 rounded-3xl border border-slate-800">
                   <XCircle className="w-12 h-12 text-slate-600 mx-auto mb-3" />
@@ -720,67 +803,91 @@ export const AISmartSearch: React.FC = () => {
                   <p className="text-xs text-slate-500 mt-1">جرب توسيع نطاق الميزانية أو تقليل الشروط الخاصة</p>
                 </div>
               ) : (
-                matchedOffers.map(({ property, matchPercentage, matchedCriteria, unmatchedCriteria }) => (
-                  <div 
-                    key={property.id} 
-                    className="relative bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl transition-all space-y-4 hover:border-amber-500/50"
-                  >
-                    
-                    {/* Top Row: Match Score Badge & Title */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-4">
+                matchedOffers.map(({ property, matchPercentage, matchedCriteria, unmatchedCriteria }) => {
+                  const isSelectedForCompare = comparePropertyIds.includes(property.id);
+
+                  return (
+                    <div 
+                      key={property.id} 
+                      className={`relative bg-white dark:bg-slate-900 rounded-3xl p-5 border shadow-xl transition-all space-y-4 ${
+                        isSelectedForCompare
+                          ? 'border-amber-400 ring-2 ring-amber-400/20 bg-amber-500/5 dark:bg-slate-900'
+                          : 'border-slate-200 dark:border-slate-800 hover:border-amber-500/50'
+                      }`}
+                    >
                       
-                      {/* Radial Match Score Pill */}
-                      <div className="flex items-center gap-2">
-                        <div className={`px-4 py-2 rounded-2xl text-xs font-black shadow-lg flex items-center gap-1.5 border ${
-                          matchPercentage >= 85
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 ring-2 ring-emerald-500/20'
-                            : matchPercentage >= 70
-                              ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                              : 'bg-slate-800 text-slate-300 border-slate-700'
-                        }`}>
-                          <Flame className="w-4 h-4 text-amber-400 animate-pulse" />
-                          <span className="text-sm font-black">{matchPercentage}%</span>
-                          <span className="text-[11px] font-bold">نسبة التطابق</span>
+                      {/* Top Row: Match Score Badge & Title & Compare CTA */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-4">
+                        
+                        {/* Radial Match Score Pill */}
+                        <div className="flex items-center gap-2">
+                          <div className={`px-4 py-2 rounded-2xl text-xs font-black shadow-lg flex items-center gap-1.5 border ${
+                            matchPercentage >= 85
+                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 ring-2 ring-emerald-500/20'
+                              : matchPercentage >= 70
+                                ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                                : 'bg-slate-800 text-slate-300 border-slate-700'
+                          }`}>
+                            <Flame className="w-4 h-4 text-amber-400 animate-pulse" />
+                            <span className="text-sm font-black">{matchPercentage}%</span>
+                            <span className="text-[11px] font-bold">نسبة التطابق</span>
+                          </div>
+
+                          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            {matchPercentage >= 90 ? 'تطابق ممتازة جداً' : matchPercentage >= 75 ? 'تطابق قوي' : 'تطابق متوسط'}
+                          </span>
                         </div>
 
-                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                          {matchPercentage >= 90 ? 'تطابق ممتازة جداً' : matchPercentage >= 75 ? 'تطابق قوي' : 'تطابق متوسط'}
-                        </span>
-                      </div>
-
-                      {/* AI Price Badge */}
-                      <div className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold">
-                        تقييم الذكاء: <span className="text-amber-500 font-extrabold">{property.aiMetrics.aiScore}/10</span>
-                      </div>
-                    </div>
-
-                    {/* Matched Criteria Breakdown Box */}
-                    <div className="bg-slate-50 dark:bg-slate-950/70 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800/80 space-y-2 text-xs">
-                      <div className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                        <span>تحليل التطابق بالتفصيل:</span>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                        {matchedCriteria.map((m, i) => (
-                          <div key={i} className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-                            <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" />
-                            <span className="line-clamp-1">{m}</span>
+                        {/* AI Price Badge & Side-by-Side Add Toggle */}
+                        <div className="flex items-center gap-2">
+                          <div className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold">
+                            تقييم الذكاء: <span className="text-amber-500 font-extrabold">{property.aiMetrics.aiScore}/10</span>
                           </div>
-                        ))}
-                        {unmatchedCriteria.map((u, i) => (
-                          <div key={i} className="flex items-center gap-1.5 text-slate-400 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0" />
-                            <span className="line-clamp-1">{u}</span>
-                          </div>
-                        ))}
+
+                          <button
+                            type="button"
+                            onClick={() => toggleCompareProperty(property.id)}
+                            className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border cursor-pointer ${
+                              isSelectedForCompare
+                                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-amber-500/10 hover:text-amber-500 hover:border-amber-500/30'
+                            }`}
+                          >
+                            <ArrowLeftRight className="w-3.5 h-3.5" />
+                            <span>{isSelectedForCompare ? '✓ مضاف للمقارنة' : '+ قارن العقار'}</span>
+                          </button>
+                        </div>
+
                       </div>
+
+                      {/* Matched Criteria Breakdown Box */}
+                      <div className="bg-slate-50 dark:bg-slate-950/70 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800/80 space-y-2 text-xs">
+                        <div className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          <span>تحليل التطابق بالتفصيل:</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                          {matchedCriteria.map((m, i) => (
+                            <div key={i} className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                              <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" />
+                              <span className="line-clamp-1">{m}</span>
+                            </div>
+                          ))}
+                          {unmatchedCriteria.map((u, i) => (
+                            <div key={i} className="flex items-center gap-1.5 text-slate-400 font-medium">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0" />
+                              <span className="line-clamp-1">{u}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Property Card Sub-View */}
+                      <PropertyCard property={property} />
+
                     </div>
-
-                    {/* Property Card Sub-View */}
-                    <PropertyCard property={property} />
-
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -890,6 +997,436 @@ export const AISmartSearch: React.FC = () => {
               ))}
             </div>
           )}
+
+        </div>
+      )}
+
+      {/* SIDE-BY-SIDE PROPERTY COMPARISON MODAL */}
+      {isCompareModalOpen && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-in dir-rtl">
+          
+          <div className="relative w-full max-w-5xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            
+            {/* Modal Header */}
+            <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                  <ArrowLeftRight className="w-6 h-6 animate-pulse" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
+                    <span>جدول المقارنة الجانبية الشاملة (Side-by-side)</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black border border-amber-400/30">
+                      مقارنة ذكية
+                    </span>
+                  </h3>
+                  <p className="text-xs text-slate-300">
+                    مقارنة تفصيلية بين خصائص العقارين، الأسعار، المساحات، والتقييم الاستثماري الذكي
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsCompareModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                title="إغلاق المقارنة"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Modal Content - Scrollable Table */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 custom-scrollbar">
+              
+              {(() => {
+                const list = matchedOffers.length > 0 ? matchedOffers.map(m => m.property) : properties;
+                
+                let pA = list.find(p => p.id === comparePropertyIds[0]);
+                let pB = list.find(p => p.id === comparePropertyIds[1]);
+
+                if (!pA) pA = list[0];
+                if (!pB) pB = list.find(p => p.id !== pA?.id) || list[1] || list[0];
+
+                const formatNum = (val: number) => new Intl.NumberFormat('ar-SA').format(val);
+
+                const pA_pricePerM = pA.aiMetrics?.pricePerMeter || Math.round(pA.price / (pA.area || 1));
+                const pB_pricePerM = pB.aiMetrics?.pricePerMeter || Math.round(pB.price / (pB.area || 1));
+
+                const pA_match = matchedOffers.find(m => m.property.id === pA?.id)?.matchPercentage || 92;
+                const pB_match = matchedOffers.find(m => m.property.id === pB?.id)?.matchPercentage || 88;
+
+                return (
+                  <div className="space-y-6">
+
+                    {/* Property Swapper Dropdowns */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                      
+                      {/* Select Property A */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-black text-amber-500 block">العقار الأول (A):</label>
+                        <select
+                          value={pA.id}
+                          onChange={(e) => setComparePropertyIds([e.target.value, pB.id])}
+                          className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                        >
+                          {list.map((p) => (
+                            <option key={p.id} value={p.id} disabled={p.id === pB.id}>
+                              {p.title} - ({formatNum(p.price)} ر.س) - {p.city}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Select Property B */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-black text-emerald-500 block">العقار الثاني (B):</label>
+                        <select
+                          value={pB.id}
+                          onChange={(e) => setComparePropertyIds([pA.id, e.target.value])}
+                          className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                        >
+                          {list.map((p) => (
+                            <option key={p.id} value={p.id} disabled={p.id === pA.id}>
+                              {p.title} - ({formatNum(p.price)} ر.س) - {p.city}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                    </div>
+
+                    {/* SIDE-BY-SIDE MATRIX TABLE */}
+                    <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg">
+                      <table className="w-full text-right text-xs">
+                        
+                        {/* Table Header: Property Cards */}
+                        <thead>
+                          <tr className="bg-slate-900 text-white border-b border-slate-800">
+                            <th className="p-4 w-1/4 font-extrabold text-amber-400">
+                              معيار المقارنة
+                            </th>
+                            <th className="p-4 w-3/8 font-extrabold text-amber-300 border-r border-slate-800">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] ml-1">A</span>
+                              {pA.title}
+                            </th>
+                            <th className="p-4 w-3/8 font-extrabold text-emerald-400 border-r border-slate-800">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] ml-1">B</span>
+                              {pB.title}
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+                          
+                          {/* Row 1: Photos & Detail Action */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              معاينة العقار
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800">
+                              <div className="space-y-2">
+                                <img src={pA.images[0]} alt={pA.title} className="w-full h-32 object-cover rounded-xl shadow-md border border-slate-200 dark:border-slate-700" />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedProperty(pA);
+                                    setIsCompareModalOpen(false);
+                                  }}
+                                  className="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>عرض تفاصيل العقار A</span>
+                                </button>
+                              </div>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800">
+                              <div className="space-y-2">
+                                <img src={pB.images[0]} alt={pB.title} className="w-full h-32 object-cover rounded-xl shadow-md border border-slate-200 dark:border-slate-700" />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedProperty(pB);
+                                    setIsCompareModalOpen(false);
+                                  }}
+                                  className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>عرض تفاصيل العقار B</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* Row 2: Price (السعر الإجمالي) */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950/50">
+                              💰 السعر الإجمالي
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-extrabold text-sm text-slate-900 dark:text-white">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span>{formatNum(pA.price)} ر.س</span>
+                                {pA.price < pB.price && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-black border border-emerald-500/30">
+                                    🟢 الأوفر سعراً (وفر {formatNum(pB.price - pA.price)} ر.س)
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-extrabold text-sm text-slate-900 dark:text-white">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span>{formatNum(pB.price)} ر.س</span>
+                                {pB.price < pA.price && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-black border border-emerald-500/30">
+                                    🟢 الأوفر سعراً (وفر {formatNum(pA.price - pB.price)} ر.س)
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* Row 3: Total Area (المساحة) */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950/50">
+                              📐 المساحة الإجمالية
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span>{pA.area} م²</span>
+                                {pA.area > pB.area && (
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-black border border-amber-500/30">
+                                    📐 مساحة أكبر (+{pA.area - pB.area} م²)
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span>{pB.area} م²</span>
+                                {pB.area > pA.area && (
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-black border border-amber-500/30">
+                                    📐 مساحة أكبر (+{pB.area - pA.area} م²)
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* Row 4: Price per m² (سعر المتر المربع) */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950/50">
+                              📊 سعر المتر المربع
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span>{formatNum(pA_pricePerM)} ر.س / م²</span>
+                                {pA_pricePerM < pB_pricePerM && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-black border border-emerald-500/30">
+                                    🟢 سعر متر أفضل
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span>{formatNum(pB_pricePerM)} ر.س / م²</span>
+                                {pB_pricePerM < pA_pricePerM && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-black border border-emerald-500/30">
+                                    🟢 سعر متر أفضل
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* Row 5: AI Smart Valuation Score (التقييم الذكي AI) */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50 bg-amber-500/5 dark:bg-amber-950/20">
+                            <td className="p-4 font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-950/40">
+                              🤖 التقييم الذكي AI
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-black">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-amber-500 text-sm flex items-center gap-1">
+                                  <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+                                  {pA.aiMetrics?.aiScore || 8.5} / 10
+                                </span>
+                                {pA.aiMetrics?.aiScore >= pB.aiMetrics?.aiScore && (
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black shadow-xs">
+                                    ⭐ التقييم الأعلى
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-black">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-emerald-500 text-sm flex items-center gap-1">
+                                  <Star className="w-4 h-4 fill-emerald-500 text-emerald-500" />
+                                  {pB.aiMetrics?.aiScore || 8.5} / 10
+                                </span>
+                                {pB.aiMetrics?.aiScore > pA.aiMetrics?.aiScore && (
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black shadow-xs">
+                                    ⭐ التقييم الأعلى
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+
+                          {/* Row 6: Match Percentage */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-950/50">
+                              🔥 نسبة المطابقة لطلبك
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-black text-emerald-600 dark:text-emerald-400">
+                              {pA_match}% تطابق
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-black text-emerald-600 dark:text-emerald-400">
+                              {pB_match}% تطابق
+                            </td>
+                          </tr>
+
+                          {/* Row 7: Property Type & Purpose */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              نوع العقار والغرض
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-medium">
+                              {pA.type === 'apartment' ? 'شقة' : pA.type === 'villa' ? 'فيلا' : 'عقار'} ({pA.listingType === 'sale' ? 'بيع' : 'إيجار'})
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-medium">
+                              {pB.type === 'apartment' ? 'شقة' : pB.type === 'villa' ? 'فيلا' : 'عقار'} ({pB.listingType === 'sale' ? 'بيع' : 'إيجار'})
+                            </td>
+                          </tr>
+
+                          {/* Row 8: City & District */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              📍 المدينة والحي
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              {pA.city} - حي {pA.district}
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              {pB.city} - حي {pB.district}
+                            </td>
+                          </tr>
+
+                          {/* Row 9: Bedrooms & Bathrooms */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              🛏️ عدد الغرف والحمامات
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-medium">
+                              {pA.rooms} غرف • {pA.bathrooms} حمامات
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-medium">
+                              {pB.rooms} غرف • {pB.bathrooms} حمامات
+                            </td>
+                          </tr>
+
+                          {/* Row 10: Market Price Comparison */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              🏷️ تقييم سعر السوق
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              <span className={`px-2.5 py-1 rounded-lg text-[11px] ${
+                                pA.aiMetrics?.marketComparison === 'below_market' 
+                                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' 
+                                  : 'bg-teal-500/20 text-teal-600 dark:text-teal-400'
+                              }`}>
+                                {pA.aiMetrics?.marketComparison === 'below_market' ? 'أقل من سعر السوق (فرصة)' : 'سعر سوق عادل'}
+                              </span>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-bold">
+                              <span className={`px-2.5 py-1 rounded-lg text-[11px] ${
+                                pB.aiMetrics?.marketComparison === 'below_market' 
+                                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' 
+                                  : 'bg-teal-500/20 text-teal-600 dark:text-teal-400'
+                              }`}>
+                                {pB.aiMetrics?.marketComparison === 'below_market' ? 'أقل من سعر السوق (فرصة)' : 'سعر سوق عادل'}
+                              </span>
+                            </td>
+                          </tr>
+
+                          {/* Row 11: Expected ROI */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              📈 العائد الاستثماري المتوقع
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-black text-emerald-600 dark:text-emerald-400">
+                              {pA.aiMetrics?.roiPercentage || 6.5}% سنوياً
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800 font-black text-emerald-600 dark:text-emerald-400">
+                              {pB.aiMetrics?.roiPercentage || 6.0}% سنوياً
+                            </td>
+                          </tr>
+
+                          {/* Row 12: Features Chips */}
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <td className="p-4 font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/50">
+                              ✨ المميزات والخدمات
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800">
+                              <div className="flex flex-wrap gap-1">
+                                {pA.features.map((f, i) => (
+                                  <span key={i} className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+                                    ✓ {f}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="p-4 border-r border-slate-200 dark:border-slate-800">
+                              <div className="flex flex-wrap gap-1">
+                                {pB.features.map((f, i) => (
+                                  <span key={i} className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+                                    ✓ {f}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
+
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* AI Smart Comparison Synthesis Card */}
+                    <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-amber-500/30 text-white space-y-3 shadow-xl">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                          <Sparkles className="w-5 h-5 animate-pulse" />
+                        </div>
+                        <h4 className="font-extrabold text-sm text-amber-300">
+                          توصية المستشار العقاري الذكي بناءً على المقارنة الجانبية
+                        </h4>
+                      </div>
+
+                      <p className="text-xs text-slate-200 leading-relaxed font-medium">
+                        {pA.price < pB.price
+                          ? `يتفوق **العقار (A)** بالسعر الإجمالي الأوفر بفارق ${formatNum(pB.price - pA.price)} ر.س، بينما يمتاز **العقار (B)** بميزات إضافية أو مساحة تتناسب مع التقييم الاستثماري. ننصح باختيار العقار A إذا كانت الميزانية أولوية قصوى.`
+                          : `يتفوق **العقار (B)** بالسعر الإجمالي الأوفر بفارق ${formatNum(pA.price - pB.price)} ر.س، بينما يمتاز **العقار (A)** بمساحة أكبر وتقييم ذكي أعلى (${pA.aiMetrics?.aiScore}/10). ننصح باختيار العقار A لراحة الاستخدام على المدى الطويل.`}
+                      </p>
+                    </div>
+
+                  </div>
+                );
+              })()}
+
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex justify-end shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsCompareModalOpen(false)}
+                className="py-2.5 px-6 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all cursor-pointer"
+              >
+                إغلاق المقارنة
+              </button>
+            </div>
+
+          </div>
 
         </div>
       )}

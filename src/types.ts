@@ -68,6 +68,34 @@ export interface ValuationResult {
   investmentAdvice: string;
 }
 
+export interface YearlyProjection {
+  year: string;
+  conservativePrice: number;
+  realisticPrice: number;
+  optimisticPrice: number;
+  expectedGrowthPercent: number;
+}
+
+export interface FeatureScoreImpact {
+  feature: string;
+  impactPercent: number;
+  description: string;
+}
+
+export interface PricePredictionResult {
+  currentPrice: number;
+  projected3YearPrice: number;
+  projected5YearPrice: number;
+  total5YearGrowthPercent: number;
+  yearlyProjections: YearlyProjection[];
+  confidenceScore: number;
+  riskLevel: string;
+  growthDrivers: string[];
+  marketTrendsImpact: string;
+  featureScoreImpact: FeatureScoreImpact[];
+  recommendation: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -155,4 +183,24 @@ export interface RichToast {
   actionLabel?: string;
 }
 
-export type ViewTab = 'home' | 'smart_search' | 'map' | 'add' | 'favorites' | 'statistics' | 'profile' | 'deck_builder' | 'alhkmy_store';
+export type ViewTab = 'home' | 'smart_search' | 'map' | 'add' | 'favorites' | 'statistics' | 'profile' | 'deck_builder' | 'alhkmy_store' | 'saudi_services' | 'dashboard' | 'terms' | 'privacy';
+
+export type BadgeCategory = 'decks' | 'streak' | 'goals' | 'accuracy' | 'special';
+export type BadgeRarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+export interface StudyBadge {
+  id: string;
+  title: string;
+  description: string;
+  iconName: string;
+  category: BadgeCategory;
+  categoryLabel: string;
+  rarity: BadgeRarity;
+  xpReward: number;
+  currentProgress: number;
+  maxProgress: number;
+  unitLabel: string;
+  isUnlocked: boolean;
+  unlockedAt?: string;
+  criteriaRequirement: string;
+}

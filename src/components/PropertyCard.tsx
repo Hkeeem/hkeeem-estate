@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Property } from '../types';
-import { Heart, MapPin, Bed, Bath, Maximize2, Sparkles, CheckCircle2, Phone, MessageSquare, Compass } from 'lucide-react';
+import { Heart, MapPin, Bed, Bath, Maximize2, Sparkles, CheckCircle2, Phone, MessageSquare, Compass, ShieldCheck, Landmark, Scale } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { VirtualTourModal } from './VirtualTourModal';
 
@@ -10,9 +10,10 @@ interface PropertyCardProps {
 }
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }) => {
-  const { toggleFavorite, isFavorite, setSelectedProperty, t } = useApp();
+  const { toggleFavorite, isFavorite, setSelectedProperty, t, comparedPropertyIds, toggleCompareProperty } = useApp();
   const [isTourOpen, setIsTourOpen] = useState(false);
   const favorite = isFavorite(property.id);
+  const isCompared = comparedPropertyIds.includes(property.id);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('ar-SA').format(val);
@@ -40,7 +41,11 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }
 
   return (
     <div 
-      className="group relative bg-white dark:bg-slate-800/90 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer"
+      className={`group relative bg-white dark:bg-slate-800/90 rounded-2xl overflow-hidden border shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer ${
+        isCompared 
+          ? 'ring-2 ring-amber-400 border-amber-400/80 shadow-amber-500/10 dark:ring-amber-500' 
+          : 'border-slate-200/80 dark:border-slate-700/80'
+      }`}
       onClick={handleCardClick}
     >
       {/* Property Image & Badges Overlay */}
@@ -73,8 +78,24 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }
           )}
         </div>
 
-        {/* Favorite & 360° Tour Buttons */}
-        <div className="absolute top-3 left-3 flex items-center gap-2">
+        {/* Compare, Favorite & 360° Tour Buttons */}
+        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleCompareProperty(property.id);
+            }}
+            className={`px-2.5 py-1.5 rounded-xl backdrop-blur-md transition-all active:scale-90 shadow-md text-xs font-extrabold flex items-center gap-1 cursor-pointer border ${
+              isCompared
+                ? 'bg-amber-500 text-slate-950 border-amber-300 ring-2 ring-amber-400/50'
+                : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border-slate-200/50 dark:border-slate-700 hover:text-amber-500'
+            }`}
+            title={isCompared ? 'إلغاء التحديد للمقارنة' : 'تحديد العقار للمقارنة'}
+          >
+            <Scale className={`w-3.5 h-3.5 ${isCompared ? 'text-slate-950' : 'text-amber-500'}`} />
+            <span className="text-[11px] font-extrabold">{isCompared ? 'محدد' : 'مقارنة'}</span>
+          </button>
+
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -129,6 +150,26 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }
           <h3 className="font-bold text-base text-slate-900 dark:text-white line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
             {property.title}
           </h3>
+
+          {/* Saudi Real Estate Official Verification Badges */}
+          <div className="flex flex-wrap items-center gap-1.5 mt-2">
+            <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-black flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3 text-emerald-500" />
+              <span>مرخص فال (REGA)</span>
+            </span>
+
+            {property.listingType === 'rent' ? (
+              <span className="px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800 text-[10px] font-black flex items-center gap-1">
+                <Landmark className="w-3 h-3 text-cyan-500" />
+                <span>موثق في إيجار</span>
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800 text-[10px] font-black flex items-center gap-1">
+                <Landmark className="w-3 h-3 text-teal-500" />
+                <span>مؤهل لسكني</span>
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Price & ROI */}
