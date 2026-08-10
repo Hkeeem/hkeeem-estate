@@ -78,8 +78,11 @@ export const QuizMode: React.FC<QuizModeProps> = ({
   const [timeLeft, setTimeLeft] = useState<number>(15);
   const [isTimedOut, setIsTimedOut] = useState<boolean>(false);
 
+  // Shuffle Toggle State
+  const [isShuffled, setIsShuffled] = useState<boolean>(true);
+
   // Build / Shuffle Questions for the selected deck
-  const initializeQuiz = (deckToUse: FlashcardDeck | null, shuffle = true) => {
+  const initializeQuiz = (deckToUse: FlashcardDeck | null, shuffle = isShuffled) => {
     if (!deckToUse || !deckToUse.cards || deckToUse.cards.length === 0) {
       setQuestions([]);
       return;
@@ -226,7 +229,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
   // Initialize when selectedDeck changes
   useEffect(() => {
-    initializeQuiz(selectedDeck, true);
+    initializeQuiz(selectedDeck, isShuffled);
   }, [selectedDeck]);
 
   // Handle MCQ Option Selection
@@ -290,6 +293,17 @@ export const QuizMode: React.FC<QuizModeProps> = ({
     handleNextQuestion();
   };
 
+  // Return to previous question
+  const handlePrevQuestion = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((prev) => prev - 1);
+      setSelectedAnswer(null);
+      setIsAnswered(false);
+      setShowHint(false);
+      setIsFlipped(false);
+    }
+  };
+
   // Advance to next question or finish
   const handleNextQuestion = () => {
     if (currentIndex < questions.length - 1) {
@@ -333,9 +347,86 @@ export const QuizMode: React.FC<QuizModeProps> = ({
     }
   };
 
+  // Keyboard Navigation Listener
+  useEffect(() => {
+    if (activeTab !== 'quiz' || questions.length === 0 || quizFinished) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore keypresses if user is typing in input or textarea
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.getAttribute('contenteditable') === 'true')
+      ) {
+        return;
+      }
+
+      // Flip card: ArrowUp, ArrowDown, Space, or Key F
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        setIsFlipped((prev) => !prev);
+      } 
+      // Next card / question: ArrowLeft (forward in RTL layout)
+      else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < questions.length - 1) {
+          handleNextQuestion();
+        } else if (isAnswered || quizType === 'self_grade') {
+          handleNextQuestion();
+        }
+      } 
+      // Previous card / question: ArrowRight (backward in RTL layout)
+      else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) {
+          handlePrevQuestion();
+        }
+      } 
+      // Option selection or Self Grade shortcut keys: 1, 2, 3, 4
+      else if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+        if (quizType === 'mcq' && !isAnswered) {
+          const optionIdx = parseInt(e.key, 10) - 1;
+          const q = questions[currentIndex];
+          if (q && q.options[optionIdx]) {
+            e.preventDefault();
+            handleSelectOption(q.options[optionIdx]);
+          }
+        } else if (quizType === 'self_grade' && isFlipped) {
+          e.preventDefault();
+          if (e.key === '1') handleSelfGrade(false);
+          if (e.key === '2') handleSelfGrade(true);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    activeTab,
+    questions,
+    quizFinished,
+    quizType,
+    isFlipped,
+    isAnswered,
+    currentIndex
+  ]);
+
   const handleShuffleAndReset = () => {
-    initializeQuiz(selectedDeck, true);
-    showToast('🔀 تم خلط أسئلة وخيارات الاختبار عشوائياً');
+    initializeQuiz(selectedDeck, isShuffled);
+    showToast(isShuffled ? '🔀 تم خلط أسئلة وخيارات الاختبار عشوائياً' : '🔄 تم إعادة تشغيل الاختبار بالترتيب الأصلي');
+  };
+
+  const handleToggleShuffle = () => {
+    const nextShuffle = !isShuffled;
+    setIsShuffled(nextShuffle);
+    initializeQuiz(selectedDeck, nextShuffle);
+    if (nextShuffle) {
+      showToast('🔀 تم تفعيل الخلط العشوائي لأسئلة المجموعات');
+    } else {
+      showToast('📋 تم تفعيل الترتيب التسلسلي الأصلي لبطاقات المجموعة');
+    }
   };
 
   const currentQ = questions[currentIndex];
@@ -416,12 +507,16 @@ export const QuizMode: React.FC<QuizModeProps> = ({
             {activeTab === 'quiz' && (
               <button
                 type="button"
-                onClick={handleShuffleAndReset}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-500/30 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
-                title="إعادة اختبار بخلط العشوائي"
+                onClick={handleToggleShuffle}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-sm ${
+                  isShuffled
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/50 hover:bg-amber-500/30'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-400 border-slate-700'
+                }`}
+                title={isShuffled ? 'الخلط مفعل - انقر لتحويل البطاقات إلى الترتيب التسلسلي الأصلي' : 'الخلط متوقف - انقر لتفعيل الخلط العشوائي للبطاقات'}
               >
-                <Shuffle className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">خلط</span>
+                <Shuffle className={`w-3.5 h-3.5 ${isShuffled ? 'text-amber-400 animate-pulse' : 'text-slate-400'}`} />
+                <span className="hidden sm:inline">{isShuffled ? 'خلط: مفعل' : 'خلط: متوقف'}</span>
               </button>
             )}
 
@@ -461,13 +556,33 @@ export const QuizMode: React.FC<QuizModeProps> = ({
               </select>
             </div>
 
+            {/* Shuffle Toggle Switch Button */}
+            <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+              <div className="flex items-center gap-1 px-1.5 text-[10px] font-extrabold text-amber-400">
+                <Shuffle className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">الخلط العشوائي:</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleShuffle}
+                className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 ${
+                  isShuffled
+                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                    : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                }`}
+                title={isShuffled ? 'إيقاف الخلط العشوائي والعودة للترتيب الأصلي' : 'تفعيل الخلط العشوائي للبطاقات'}
+              >
+                <span>{isShuffled ? 'مُفعّل 🔀' : 'متوقف ➡️'}</span>
+              </button>
+            </div>
+
             {/* Quiz Type Selector Toggle */}
             <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
               <button
                 type="button"
                 onClick={() => {
                   setQuizType('mcq');
-                  initializeQuiz(selectedDeck, true);
+                  initializeQuiz(selectedDeck, isShuffled);
                 }}
                 className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                   quizType === 'mcq'
@@ -482,7 +597,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
                 type="button"
                 onClick={() => {
                   setQuizType('self_grade');
-                  initializeQuiz(selectedDeck, true);
+                  initializeQuiz(selectedDeck, isShuffled);
                 }}
                 className={`px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                   quizType === 'self_grade'
@@ -634,6 +749,31 @@ export const QuizMode: React.FC<QuizModeProps> = ({
                 className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
                 style={{ width: `${((currentIndex + 1) / totalQ) * 100}%` }}
               />
+            </div>
+          </div>
+
+          {/* Keyboard Shortcuts Hint Bar */}
+          <div className="bg-slate-900/90 text-slate-300 rounded-2xl p-3 px-4 border border-amber-500/30 text-xs flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div className="flex items-center gap-2 font-bold text-amber-400">
+              <span className="text-sm">⌨️</span>
+              <span>التنقل بأسهم لوحة المفاتيح:</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-700 text-slate-200">
+                <kbd className="font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-700 text-amber-300">↑</kbd>
+                <kbd className="font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-700 text-amber-300">↓</kbd>
+                <span className="text-slate-400">أو</span>
+                <kbd className="font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-700 text-amber-300">Space</kbd>
+                <span>قلب البطاقة</span>
+              </span>
+              <span className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-700 text-slate-200">
+                <kbd className="font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-700 text-amber-300">←</kbd>
+                <span>البطاقة التالية</span>
+              </span>
+              <span className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-700 text-slate-200">
+                <kbd className="font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-700 text-amber-300">→</kbd>
+                <span>البطاقة السابقة</span>
+              </span>
             </div>
           </div>
 
@@ -822,7 +962,7 @@ export const QuizMode: React.FC<QuizModeProps> = ({
                       className="py-3 px-5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 font-black text-xs transition-all cursor-pointer flex items-center gap-2"
                     >
                       <XCircle className="w-4 h-4" />
-                      <span>لم أتمكن من التذكر (خطأ)</span>
+                      <span>لم أتمكن من التذكر (خطأ) [1]</span>
                     </button>
 
                     <button
@@ -831,10 +971,48 @@ export const QuizMode: React.FC<QuizModeProps> = ({
                       className="py-3 px-5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 font-black text-xs transition-all cursor-pointer flex items-center gap-2 shadow-md shadow-emerald-500/10"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>تذكرتها بشكل صحيح (صحيح)</span>
+                      <span>تذكرتها بشكل صحيح (صحيح) [2]</span>
                     </button>
                   </div>
                 )}
+
+                {/* Bottom Card Navigation Toolbar for Self Grade */}
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handlePrevQuestion}
+                    disabled={currentIndex === 0}
+                    className={`py-2 px-3.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                      currentIndex === 0
+                        ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'
+                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+                    }`}
+                    title="الرجوع للبطاقة السابقة (سهم أيمن)"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                    <span>السابق</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsFlipped(!isFlipped)}
+                    className="py-2 px-3.5 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all cursor-pointer flex items-center gap-1.5"
+                    title="قلب البطاقة (مسافة أو سهم أعلى/أسفل)"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{isFlipped ? 'إخفاء الإجابة' : 'قلب البطاقة'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextQuestion}
+                    className="py-2 px-3.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all cursor-pointer flex items-center gap-1.5 shadow-md shadow-amber-500/20"
+                    title="الانتقال للبطاقة التالية (سهم أيسر)"
+                  >
+                    <span>{currentIndex < totalQ - 1 ? 'التالي' : 'إنهاء'}</span>
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
 

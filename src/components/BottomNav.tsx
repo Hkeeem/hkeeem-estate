@@ -10,7 +10,7 @@ export const BottomNav: React.FC = () => {
     { id: 'home', label: t('home'), icon: <Home className="w-5 h-5" /> },
     { id: 'dashboard', label: 'لوحة التحكم', icon: <LayoutDashboard className="w-5 h-5 text-indigo-500" /> },
     { id: 'saudi_services', label: 'الخدمات الحكومية', icon: <Landmark className="w-5 h-5 text-emerald-500" /> },
-    { id: 'alhkmy_store', label: 'المتجر', icon: <Store className="w-5 h-5 text-amber-500" /> },
+    { id: 'alhkmy_store', label: 'متجر حكيم AI', icon: <Store className="w-5 h-5 text-amber-500" /> },
     { id: 'smart_search', label: 'البحث الذكي', icon: <Sparkles className="w-5 h-5 text-amber-500 animate-pulse" /> },
     { id: 'deck_builder', label: 'البطاقات', icon: <Layers className="w-5 h-5 text-amber-500" />, badge: decks.length },
     { id: 'map', label: t('map'), icon: <Map className="w-5 h-5" /> },

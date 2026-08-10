@@ -255,17 +255,181 @@ export const INITIAL_PROPERTIES: Property[] = [
       aiScore: 9.2,
       summary: 'إيجار يومي تنافسي جداً مقارنة بالمنتجعات الشاطئية المجاورة خلال المواسم والإجازات.'
     }
+  },
+  {
+    id: 'prop-7',
+    title: 'شقة فاخرة بجوار الحرم المكي الشريف',
+    type: 'apartment',
+    listingType: 'sale',
+    price: 1850000,
+    city: 'مكة المكرمة',
+    district: 'حي الشوقية',
+    area: 180,
+    rooms: 5,
+    bathrooms: 3,
+    description: 'شقة سكنية استثمارية فاخرة تقع في موقع مميز بالقرب من الدائري الثالث وسهولة الوصول للمسجد الحرام. تشطيبات الترا سوبر لوكس وإغلاق الكتروني.',
+    images: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80'
+    ],
+    features: ['قريبة من الحرم', 'دخول ذكي', 'موقف خاص', 'مصعدين', 'مصلى خاص بالعمائر'],
+    lat: 21.3891,
+    lng: 39.8579,
+    isVerified: true,
+    isFeatured: true,
+    createdAt: '2026-07-28',
+    historicalPrices: generateHistoricalPrices(1850000, 180),
+    seller: {
+      name: 'شركة جوار مكة العقارية',
+      phone: '+966511223344',
+      whatsapp: '966511223344',
+      type: 'company',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'
+    },
+    aiMetrics: {
+      fairPriceEstimate: 1900000,
+      pricePerMeter: 10277,
+      marketComparison: 'below_market',
+      roiPercentage: 9.8,
+      aiScore: 9.5,
+      summary: 'عائد إيجاري موسمي مرتفع جداً في مواسم العمرة والحج.'
+    }
+  },
+  {
+    id: 'prop-8',
+    title: 'فيلا مودرن مستقلة مع حديقة بانورامية',
+    type: 'villa',
+    listingType: 'sale',
+    price: 1650000,
+    city: 'أبها',
+    district: 'حي المنسك',
+    area: 380,
+    rooms: 7,
+    bathrooms: 5,
+    description: 'فيلا فاخرة بتصميم جبلي حديث ومطلات ساحرة على مرتفعات أبها الجميلة، حوش واسع ومجلس خارجي بتصميم تراثي عسيري حديث.',
+    images: [
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80'
+    ],
+    features: ['مطلات جبلية', 'جلسة خارجية', 'تدفئة مركزية', 'مواقف تتسع لسيارتين', 'ديكور عسيري مودرن'],
+    lat: 18.2164,
+    lng: 42.5053,
+    isVerified: true,
+    isFeatured: true,
+    createdAt: '2026-07-29',
+    historicalPrices: generateHistoricalPrices(1650000, 380),
+    seller: {
+      name: 'مجموعة قمم عسير للتطوير',
+      phone: '+966555443322',
+      whatsapp: '966555443322',
+      type: 'company',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
+    },
+    aiMetrics: {
+      fairPriceEstimate: 1700000,
+      pricePerMeter: 4342,
+      marketComparison: 'fair',
+      roiPercentage: 7.2,
+      aiScore: 9.0,
+      summary: 'طلب عالي جداً في مواسم الصيف والسياحة الجبلية في منطقة عسير.'
+    }
+  },
+  {
+    id: 'prop-9',
+    title: 'أرض سكنية تجارية ممتازة بالقرب من نيوم',
+    type: 'land',
+    listingType: 'sale',
+    price: 980000,
+    city: 'تبوك',
+    district: 'حي المهرجان',
+    area: 750,
+    rooms: 0,
+    bathrooms: 0,
+    description: 'أرض بموقع استراتيجي مميز بمدينة تبوك على طريق حيوي متجه لمشاريع نيوم والبحر الأحمر، فرصة ممتازة للمستثمرين وبناء المجمعات.',
+    images: [
+      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80'
+    ],
+    features: ['موقع استثماري', 'قريبة من نيوم', 'مستوية ومجهزة', 'صك إلكتروني موثق'],
+    lat: 28.3835,
+    lng: 36.5662,
+    isVerified: true,
+    isFeatured: false,
+    createdAt: '2026-07-30',
+    historicalPrices: generateHistoricalPrices(980000, 750),
+    seller: {
+      name: 'مكتب تبوك لخدمات العقار',
+      phone: '+966544332211',
+      whatsapp: '966544332211',
+      type: 'agent',
+      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'
+    },
+    aiMetrics: {
+      fairPriceEstimate: 1050000,
+      pricePerMeter: 1306,
+      marketComparison: 'below_market',
+      roiPercentage: 12.0,
+      aiScore: 9.4,
+      summary: 'نمو سعري سريع متوقع نظراً لقربها من النطاق الاقتصادي لمشروع نيوم.'
+    }
+  },
+  {
+    id: 'prop-10',
+    title: 'شقة فاخرة بتشطيب راقي بقلب القصيم',
+    type: 'apartment',
+    listingType: 'sale',
+    price: 590000,
+    city: 'بريدة',
+    district: 'حي الصفراء',
+    area: 210,
+    rooms: 5,
+    bathrooms: 3,
+    description: 'شقة عائلية كبيرة بتصميم كلاسيكي حديث في حي الصفراء ببريدة. قريبة من المدارس والمراكز التجارية والمستشفيات.',
+    images: [
+      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80'
+    ],
+    features: ['موقد راكب', 'مصعد حديث', 'موقف مظلل', 'ضمانات السباكة والكهرباء'],
+    lat: 26.3260,
+    lng: 43.9750,
+    isVerified: true,
+    isFeatured: false,
+    createdAt: '2026-08-01',
+    historicalPrices: generateHistoricalPrices(590000, 210),
+    seller: {
+      name: 'عقارات نجد والقصيم',
+      phone: '+966588776655',
+      whatsapp: '966588776655',
+      type: 'company',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'
+    },
+    aiMetrics: {
+      fairPriceEstimate: 620000,
+      pricePerMeter: 2809,
+      marketComparison: 'below_market',
+      roiPercentage: 8.1,
+      aiScore: 8.9,
+      summary: 'سعر متر مميز جداً بالنسبة للخدمات والموقع الحيوى بمنطقة القصيم.'
+    }
   }
 ];
 
 export const CITIES = [
-  { id: 'all', nameAr: 'جميع المدن', nameEn: 'All Cities', lat: 24.7136, lng: 46.6753 },
-  { id: 'الرياض', nameAr: 'الرياض', nameEn: 'Riyadh', lat: 24.7136, lng: 46.6753 },
-  { id: 'جدة', nameAr: 'جدة', nameEn: 'Jeddah', lat: 21.5433, lng: 39.1728 },
-  { id: 'الدمام', nameAr: 'الدمام', nameEn: 'Dammam', lat: 26.4207, lng: 50.0888 },
-  { id: 'الخبر', nameAr: 'الخبر', nameEn: 'Khobar', lat: 26.2172, lng: 50.1971 },
-  { id: 'مكة المكرمة', nameAr: 'مكة المكرمة', nameEn: 'Makkah', lat: 21.3891, lng: 39.8579 },
-  { id: 'المدينة المنورة', nameAr: 'المدينة المنورة', nameEn: 'Madinah', lat: 24.5247, lng: 39.5692 }
+  { id: 'all', nameAr: 'جميع مدن المملكة (13 منطقة)', nameEn: 'All KSA Regions', region: 'المملكة', lat: 24.7136, lng: 46.6753 },
+  { id: 'الرياض', nameAr: 'الرياض', nameEn: 'Riyadh', region: 'الرياض', lat: 24.7136, lng: 46.6753 },
+  { id: 'جدة', nameAr: 'جدة', nameEn: 'Jeddah', region: 'مكة المكرمة', lat: 21.5433, lng: 39.1728 },
+  { id: 'مكة المكرمة', nameAr: 'مكة المكرمة', nameEn: 'Makkah', region: 'مكة المكرمة', lat: 21.3891, lng: 39.8579 },
+  { id: 'المدينة المنورة', nameAr: 'المدينة المنورة', nameEn: 'Madinah', region: 'المدينة المنورة', lat: 24.5247, lng: 39.5692 },
+  { id: 'الدمام', nameAr: 'الدمام', nameEn: 'Dammam', region: 'الشرقية', lat: 26.4207, lng: 50.0888 },
+  { id: 'الخبر', nameAr: 'الخبر', nameEn: 'Khobar', region: 'الشرقية', lat: 26.2172, lng: 50.1971 },
+  { id: 'الأحساء', nameAr: 'الأحساء', nameEn: 'Al Ahsa', region: 'الشرقية', lat: 25.3833, lng: 49.5833 },
+  { id: 'أبها', nameAr: 'أبها', nameEn: 'Abha', region: 'عسير', lat: 18.2164, lng: 42.5053 },
+  { id: 'تبوك', nameAr: 'تبوك', nameEn: 'Tabuk', region: 'تبوك', lat: 28.3835, lng: 36.5662 },
+  { id: 'بريدة', nameAr: 'بريدة', nameEn: 'Buraydah', region: 'القصيم', lat: 26.3260, lng: 43.9750 },
+  { id: 'حائل', nameAr: 'حائل', nameEn: 'Hail', region: 'حائل', lat: 27.5236, lng: 41.6961 },
+  { id: 'نجران', nameAr: 'نجران', nameEn: 'Najran', region: 'نجران', lat: 17.4933, lng: 44.1277 },
+  { id: 'جازان', nameAr: 'جازان', nameEn: 'Jazan', region: 'جازان', lat: 16.8892, lng: 42.5511 },
+  { id: 'السكاكا', nameAr: 'السكاكا', nameEn: 'Sakaka', region: 'الجوف', lat: 29.9697, lng: 40.2064 },
+  { id: 'عرعر', nameAr: 'عرعر', nameEn: 'Arar', region: 'الحدود الشمالية', lat: 30.9753, lng: 41.0381 },
+  { id: 'الباحة', nameAr: 'الباحة', nameEn: 'Al Baha', region: 'الباحة', lat: 20.0129, lng: 41.4676 }
 ];
 
 export const PROPERTY_TYPES_LIST = [

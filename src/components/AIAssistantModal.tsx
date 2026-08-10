@@ -10,7 +10,7 @@ export const AIAssistantModal: React.FC = () => {
     {
       id: 'welcome',
       role: 'assistant',
-      content: 'أهلاً بك! أنا "مستشار الذكاء العقاري". كيف يمكنني مساعدتك اليوم في تقييم العقارات، حساب العوائد الاستثمارية، أو شرح الأنظمة العقارية؟',
+      content: 'أهلاً بك! أنا "مساعد حكيم العقاري". كيف يمكنني مساعدتك اليوم في تقييم العقارات، حساب العوائد الاستثمارية، أو شرح الأنظمة العقارية؟',
       timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
     }
   ]);

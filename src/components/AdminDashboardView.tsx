@@ -20,10 +20,7 @@ export const AdminDashboardView: React.FC = () => {
 
   // Filtered properties for management table
   const displayProperties = properties.filter(p => {
-    const matchesSearch = 
-      (p.title && p.title.includes(searchTerm)) || 
-      (p.city && p.city.includes(searchTerm)) || 
-      (p.district && p.district.includes(searchTerm));
+    const matchesSearch = p.title.includes(searchTerm) || p.location.city.includes(searchTerm) || p.location.district.includes(searchTerm);
     return matchesSearch;
   });
 
@@ -58,7 +55,7 @@ export const AdminDashboardView: React.FC = () => {
                     لوحة التحكم العقارية الإدارية
                   </h1>
                   <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[11px] font-black">
-                    نظام الحكيمي الإداري
+                    منصة حكيم الإدارية
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
@@ -345,7 +342,7 @@ export const AdminDashboardView: React.FC = () => {
                         <img src={p.images[0]} alt="" className="w-10 h-10 rounded-xl object-cover" />
                         <div>
                           <div className="font-bold text-slate-900 dark:text-white">{p.title}</div>
-                          <div className="text-[10px] text-slate-400">{p.city} - {p.district}</div>
+                          <div className="text-[10px] text-slate-400">{p.location.city} - {p.location.district}</div>
                         </div>
                       </div>
                     </td>

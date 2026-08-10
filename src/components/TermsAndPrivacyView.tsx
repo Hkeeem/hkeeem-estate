@@ -80,7 +80,7 @@ export const TermsAndPrivacyView: React.FC<{ initialTab?: 'terms' | 'privacy' }>
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h2 className="text-lg font-black text-slate-900 dark:text-white">
-                اتفاقية الشروط والأحكام لاستخدام منصة الحكيمي العقارية
+                اتفاقية الشروط والأحكام لاستخدام منصة حكيم العقارية
               </h2>
               <span className="text-[11px] text-slate-400 block mt-1">آخر تحديث: 1447 هـ / 2026 م</span>
             </div>
@@ -98,7 +98,7 @@ export const TermsAndPrivacyView: React.FC<{ initialTab?: 'terms' | 'privacy' }>
                 <span>المقدمة والالتزام بالتراخيص الحكومية</span>
               </h3>
               <p className="text-slate-600 dark:text-slate-400">
-                تُعد منصة الحكيمي العقارية تطبيقاً معتمداً وملتزماً بالأنظمة واللوائح الصادرة عن <strong>الهيئة العامة للعقار (REGA)</strong> بالمملكة العربية السعودية. باستخدامك لهذه المنصة، فإنك توافق التزامك التام بكافة الشروط الموضحة أدناه وأنك تخضع لنظام الوساطة العقارية ولائحته التنفيذية.
+                تُعد منصة حكيم العقارية تطبيقاً معتمداً وملتزماً بالأنظمة واللوائح الصادرة عن <strong>الهيئة العامة للعقار (REGA)</strong> بالمملكة العربية السعودية. باستخدامك لهذه المنصة، فإنك توافق التزامك التام بكافة الشروط الموضحة أدناه وأنك تخضع لنظام الوساطة العقارية ولائحته التنفيذية.
               </p>
             </section>
 

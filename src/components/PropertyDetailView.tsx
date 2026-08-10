@@ -25,8 +25,8 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({ property
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const favorite = isFavorite(property.id);
 
-  // Active AI Tool Tab state: 'predictor' | 'valuation' | 'history'
-  const [activeToolTab, setActiveToolTab] = useState<'predictor' | 'valuation' | 'history'>('predictor');
+  // Active AI Tool Tab state: 'predictor' | 'valuation' | 'history' | 'mortgage'
+  const [activeToolTab, setActiveToolTab] = useState<'predictor' | 'valuation' | 'history' | 'mortgage'>('predictor');
 
   // Price Drop Notification Subscription State
   const [isPriceDropAlertActive, setIsPriceDropAlertActive] = useState<boolean>(() => {
@@ -261,9 +261,21 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({ property
           {/* Title, Location & Price Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                <MapPin className="w-4 h-4 text-emerald-500" />
-                <span>{property.city} - {property.district}</span>
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <MapPin className="w-4 h-4 text-emerald-500" />
+                  <span>{property.city} - {property.district}</span>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${property.lat},${property.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all cursor-pointer"
+                  title="فتح الموقع والملاحة المباشرة في تطبيق Google Maps"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>ملاحة Google Maps 🗺️</span>
+                </a>
               </div>
               <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
                 {property.title}
@@ -281,8 +293,20 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({ property
                 معدل سعر المتر: {formatCurrency(Math.round(property.price / property.area))} ر.س/م²
               </p>
 
-              {/* PRICE DROP ALERT SUBSCRIPTION TOGGLE BUTTON */}
-              <div className="mt-2.5">
+              {/* PRICE DROP ALERT SUBSCRIPTION TOGGLE BUTTON & MORTGAGE QUICK ACCESS */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setActiveToolTab('mortgage');
+                    const el = document.getElementById('mortgage-calculator-section');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+                >
+                  <Calculator className="w-4 h-4 text-emerald-500" />
+                  <span>حاسبة التمويل العقاري</span>
+                </button>
+
                 {isPriceDropAlertActive ? (
                   <div className="flex items-center gap-2">
                     <button
@@ -493,12 +517,30 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({ property
                 <LineChartIcon className="w-4 h-4 text-teal-400" />
                 <span>التاريخ السعري السابق</span>
               </button>
+
+              <button
+                onClick={() => setActiveToolTab('mortgage')}
+                className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+                  activeToolTab === 'mortgage'
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Calculator className="w-4 h-4 text-emerald-300" />
+                <span>حاسبة التمويل العقاري</span>
+              </button>
             </div>
           </div>
 
           {/* AI Analytics Section Views */}
           {activeToolTab === 'predictor' && (
             <AIPricePredictor property={property} />
+          )}
+
+          {activeToolTab === 'mortgage' && (
+            <div id="mortgage-calculator-section">
+              <AIMortgageCalculator propertyPrice={property.price} propertyTitle={property.title} />
+            </div>
           )}
 
           {activeToolTab === 'valuation' && (

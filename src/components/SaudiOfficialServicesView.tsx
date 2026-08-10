@@ -38,7 +38,7 @@ export const SaudiOfficialServicesView: React.FC = () => {
       setVerifyingFal(false);
       setLicenseVerificationResult({
         valid: true,
-        holderName: 'مؤسسة الحكيمي للتطوير والاستشارات العقارية',
+        holderName: 'مؤسسة حكيم للتطوير والاستشارات العقارية',
         licenseType: 'رخصة فال للوساطة والتسويق العقاري (سارية)',
         issueDate: '1445/02/10 هـ',
         expiryDate: '1447/02/09 هـ',

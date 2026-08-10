@@ -119,6 +119,12 @@ export interface Flashcard {
   back: string;
   hint?: string;
   category?: string;
+  easeFactor?: number;
+  interval?: number;
+  repetitions?: number;
+  nextReviewDate?: string;
+  lastReviewedAt?: string;
+  status?: 'new' | 'learning' | 'mastered';
 }
 
 export interface FlashcardDeck {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Property } from '../types';
-import { Heart, MapPin, Bed, Bath, Maximize2, Sparkles, CheckCircle2, Phone, MessageSquare, Compass, ShieldCheck, Landmark, Scale } from 'lucide-react';
+import { Heart, MapPin, Bed, Bath, Maximize2, Sparkles, CheckCircle2, Phone, MessageSquare, Compass, ShieldCheck, Landmark, Scale, Share2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { VirtualTourModal } from './VirtualTourModal';
 
@@ -10,13 +10,40 @@ interface PropertyCardProps {
 }
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }) => {
-  const { toggleFavorite, isFavorite, setSelectedProperty, t, comparedPropertyIds, toggleCompareProperty } = useApp();
+  const { toggleFavorite, isFavorite, setSelectedProperty, t, comparedPropertyIds, toggleCompareProperty, showToast } = useApp();
   const [isTourOpen, setIsTourOpen] = useState(false);
   const favorite = isFavorite(property.id);
   const isCompared = comparedPropertyIds.includes(property.id);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('ar-SA').format(val);
+  };
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const shareData = {
+      title: property.title,
+      text: `🏠 ${property.title}\n📍 ${property.city}، ${property.district}\n💰 السعر: ${formatCurrency(property.price)} ر.س\n\nتصفح العقار التفصيلي عبر منصة حكيم العقارية الذكية:`,
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        showToast('🔗 تم فتح خيارات المشاركة بنجاح');
+        return;
+      } catch (err) {
+        // User cancelled or platform error, fall through to clipboard
+      }
+    }
+
+    try {
+      const textToCopy = `${shareData.text}\n${shareData.url}`;
+      await navigator.clipboard.writeText(textToCopy);
+      showToast('📋 تم نسخ تفاصيل ورابط العقار إلى الحافظة بنجاح!');
+    } catch (err) {
+      showToast('🔗 تم تجهيز رابط العقار للمشاركة');
+    }
   };
 
   const handleCardClick = () => {
@@ -101,7 +128,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }
               e.stopPropagation();
               toggleFavorite(property.id);
             }}
-            className={`p-2 rounded-xl backdrop-blur-md transition-transform active:scale-90 shadow-md ${
+            className={`p-2 rounded-xl backdrop-blur-md transition-transform active:scale-90 shadow-md cursor-pointer ${
               favorite
                 ? 'bg-rose-500 text-white'
                 : 'bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:text-rose-500'
@@ -109,6 +136,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }
             title="حفظ في المفضلة"
           >
             <Heart className={`w-4 h-4 ${favorite ? 'fill-current' : ''}`} />
+          </button>
+
+          <button
+            onClick={handleShare}
+            className="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:text-emerald-500 backdrop-blur-md transition-transform active:scale-90 shadow-md cursor-pointer border border-slate-200/50 dark:border-slate-700/80"
+            title="مشاركة العقار"
+          >
+            <Share2 className="w-4 h-4" />
           </button>
 
           <button
@@ -240,6 +275,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onSelect }
           >
             <Phone className="w-3.5 h-3.5" />
           </a>
+
+          <button
+            onClick={handleShare}
+            className="flex items-center justify-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 dark:hover:text-white transition-colors cursor-pointer"
+            title="مشاركة العقار"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+          </button>
         </div>
 
       </div>

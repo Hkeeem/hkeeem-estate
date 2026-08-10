@@ -58,7 +58,7 @@ export const translations = {
     proFeature3: 'إضافة عدد غير محدود من الإعلانات العقارية المميزة',
     proFeature4: 'تنبيهات فورية بأفضل الفرص الاستثمارية تحت سعر السوق',
     subscribeNow: 'اشترك الآن بـ 99 ر.س/شهرياً',
-    aiAssistantTitle: 'مستشار الذكاء العقاري',
+    aiAssistantTitle: 'مساعد حكيم',
     aiAssistantPlaceholder: 'اسأل عن التقييم العقاري، الأنظمة، العوائد، أو التمويل...',
     askAI: 'إرسال',
     mortgageCalculator: 'حاسبة التمويل العقاري',

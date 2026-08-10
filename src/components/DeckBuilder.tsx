@@ -5,14 +5,16 @@ import { QuizMode } from './QuizMode';
 import { LeaderboardView } from './LeaderboardView';
 import { DailyStudyChart } from './DailyStudyChart';
 import { QuizHistory } from './QuizHistory';
+import { DeckMasteryDashboard } from './DeckMasteryDashboard';
 import { DeckShareModal } from './DeckShareModal';
 import { DeckImportModal } from './DeckImportModal';
 import { CsvImportModal } from './CsvImportModal';
 import { VoiceInputButton } from './VoiceInputButton';
+import { calculateSRS, isCardDueForReview, getNextReviewLabel, SRSRating } from '../utils/srsAlgorithm';
 import { 
   Layers, Plus, Trash2, Edit3, RotateCw, CheckCircle2, XCircle, 
   Sparkles, BookOpen, Brain, Zap, ChevronRight, ChevronLeft, 
-  HelpCircle, Lightbulb, RefreshCw, Trophy, FolderPlus, Tag, ArrowRight, Save, Award, Search, X, Flame, Calendar, Check, History, Share2, Import, Upload, BarChart3, FileSpreadsheet
+  HelpCircle, Lightbulb, RefreshCw, Trophy, FolderPlus, Tag, ArrowRight, Save, Award, Search, X, Flame, Calendar, Check, History, Share2, Import, Upload, BarChart3, FileSpreadsheet, Clock
 } from 'lucide-react';
 
 export const DeckBuilder: React.FC = () => {
@@ -228,6 +230,14 @@ export const DeckBuilder: React.FC = () => {
     setMode('list');
   };
 
+  // Total cards due for SRS review across all decks
+  const totalDueCardsCount = React.useMemo(() => {
+    return decks.reduce((sum, deck) => {
+      const dueInDeck = deck.cards ? deck.cards.filter(isCardDueForReview).length : 0;
+      return sum + dueInDeck;
+    }, 0);
+  }, [decks]);
+
   // Start Interactive Study Mode for a Deck
   const handleStartStudy = (deck: FlashcardDeck) => {
     if (!deck.cards || deck.cards.length === 0) {
@@ -241,6 +251,54 @@ export const DeckBuilder: React.FC = () => {
     setMasteredCardIds([]);
     setReviewCardIds([]);
     setMode('study');
+  };
+
+  // Start SRS Spaced Repetition Review for Due Cards
+  const handleStartSRSReview = (targetDeck?: FlashcardDeck) => {
+    if (targetDeck) {
+      const dueCards = targetDeck.cards.filter(isCardDueForReview);
+      if (dueCards.length === 0) {
+        showToast('🎉 لا توجد بطاقات مستحقة للمراجعة في هذه المجموعة اليوم! ممتاز جداً.');
+        return;
+      }
+      setStudyDeck({
+        ...targetDeck,
+        title: `${targetDeck.title} (مراجعة المستحق SRS)`,
+        cards: dueCards
+      });
+    } else {
+      // Global SRS review across all decks
+      const allDueCards: Flashcard[] = [];
+      decks.forEach((d) => {
+        if (d.cards) {
+          const due = d.cards.filter(isCardDueForReview);
+          allDueCards.push(...due);
+        }
+      });
+
+      if (allDueCards.length === 0) {
+        showToast('🎉 جميع البطاقات في جميع المجموعات مراجعة ومحدثة اليوم! عمل ممتاز.');
+        return;
+      }
+
+      setStudyDeck({
+        id: 'srs-global-deck',
+        title: 'جلسة المراجعة المتباعدة الشاملة (SRS Spaced Repetition)',
+        description: 'بطاقات مستحقة للمراجعة اليوم بناءً على خوارزمية التكرار المتباعد SM-2',
+        category: 'مراجعة متباعدة',
+        cards: allDueCards,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    setCurrentCardIndex(0);
+    setIsFlipped(false);
+    setShowHint(false);
+    setMasteredCardIds([]);
+    setReviewCardIds([]);
+    setMode('study');
+    showToast('⏱️ بدأت جلسة المراجعة المتباعدة للبطاقات المستحقة اليوم');
   };
 
   // Start Quiz Mode for a Deck
@@ -282,22 +340,62 @@ export const DeckBuilder: React.FC = () => {
     showToast('🔀 تم خلط ترتيب البطاقات عشوائياً');
   };
 
-  const handleMarkMastered = (cardId: string) => {
-    if (!masteredCardIds.includes(cardId)) {
-      setMasteredCardIds((prev) => [...prev, cardId]);
-      setReviewCardIds((prev) => prev.filter((id) => id !== cardId));
+  // SRS Rating Evaluation Handler (Hard, Medium, Easy)
+  const handleRateSRSCard = (cardId: string, rating: SRSRating) => {
+    if (!studyDeck) return;
+    const currentCard = studyDeck.cards[currentCardIndex];
+    if (!currentCard) return;
+
+    // Calculate SRS parameters
+    const srsResult = calculateSRS(currentCard, rating);
+    const updatedCard: Flashcard = {
+      ...currentCard,
+      ...srsResult
+    };
+
+    // Update in studyDeck local state
+    const updatedStudyCards = studyDeck.cards.map((c) => (c.id === cardId ? updatedCard : c));
+    setStudyDeck({
+      ...studyDeck,
+      cards: updatedStudyCards
+    });
+
+    // Update in target deck in AppContext
+    for (const deck of decks) {
+      if (deck.cards && deck.cards.some((c) => c.id === cardId)) {
+        const updatedDeckCards = deck.cards.map((c) => (c.id === cardId ? updatedCard : c));
+        updateDeck({
+          ...deck,
+          cards: updatedDeckCards,
+          updatedAt: new Date().toISOString().split('T')[0]
+        });
+        break;
+      }
     }
+
+    // Update session counters
+    if (rating === 'easy') {
+      setMasteredCardIds((prev) => [...prev.filter((id) => id !== cardId), cardId]);
+      setReviewCardIds((prev) => prev.filter((id) => id !== cardId));
+      showToast(`🟢 أتقنت! المراجعة القادمة: ${getNextReviewLabel(srsResult.interval, language === 'ar')}`);
+    } else if (rating === 'medium') {
+      showToast(`🟡 تقييم جيد! المراجعة القادمة: ${getNextReviewLabel(srsResult.interval, language === 'ar')}`);
+    } else {
+      setReviewCardIds((prev) => [...prev.filter((id) => id !== cardId), cardId]);
+      setMasteredCardIds((prev) => prev.filter((id) => id !== cardId));
+      showToast(`🔴 تم إعادة جدولة المراجعة لليوم الغد (+1d)`);
+    }
+
     recordStudySession();
     handleNextCard();
   };
 
+  const handleMarkMastered = (cardId: string) => {
+    handleRateSRSCard(cardId, 'easy');
+  };
+
   const handleMarkNeedsReview = (cardId: string) => {
-    if (!reviewCardIds.includes(cardId)) {
-      setReviewCardIds((prev) => [...prev, cardId]);
-      setMasteredCardIds((prev) => prev.filter((id) => id !== cardId));
-    }
-    recordStudySession();
-    handleNextCard();
+    handleRateSRSCard(cardId, 'hard');
   };
 
   return (
@@ -501,6 +599,51 @@ export const DeckBuilder: React.FC = () => {
         <DailyStudyChart />
       )}
 
+      {/* SRS SPACED REPETITION SCHEDULE BANNER */}
+      {mode === 'list' && (
+        <div className="bg-gradient-to-r from-slate-900 via-slate-950 to-emerald-950 rounded-3xl p-5 border border-emerald-500/40 shadow-xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="p-3.5 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0">
+              <Clock className="w-6 h-6 stroke-[2.5]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-extrabold text-sm sm:text-base text-emerald-300">
+                  {language === 'ar' ? 'جدول المراجعة المتباعدة (SRS Spaced Repetition)' : 'Spaced Repetition Review Schedule (SRS)'}
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black border border-emerald-500/30">
+                  SM-2 Algorithm
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 font-medium mt-1">
+                {language === 'ar' ? (
+                  <>
+                    لديك <span className="font-black text-amber-400 text-sm px-1.5 py-0.5 rounded bg-amber-500/20">{totalDueCardsCount}</span> بطاقات مستحقة للمراجعة اليوم للحفاظ على أعلى مستوى تذكر وتثبيت المعلومات.
+                  </>
+                ) : (
+                  <>
+                    You have <span className="font-black text-amber-400">{totalDueCardsCount}</span> flashcards due for review today based on SM-2 repetition curves.
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => handleStartSRSReview()}
+            disabled={totalDueCardsCount === 0}
+            className={`py-2.5 px-4 rounded-2xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
+              totalDueCardsCount > 0
+                ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/20 hover:scale-[1.02]'
+                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+            }`}
+          >
+            <Zap className="w-4 h-4 fill-slate-950" />
+            <span>{language === 'ar' ? `مراجعة المستحق اليوم (${totalDueCardsCount})` : `Review Due Cards (${totalDueCardsCount})`}</span>
+          </button>
+        </div>
+      )}
+
       {/* MODE 1: MY DECKS LIST VIEW */}
       {mode === 'list' && (() => {
         const filteredDecks = decks.filter((d) => {
@@ -622,9 +765,23 @@ export const DeckBuilder: React.FC = () => {
                         <span>{deck.category || 'عام'}</span>
                       </span>
 
-                      <span className="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg">
-                        {deck.cards.length} {language === 'ar' ? 'بطاقة' : 'cards'}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {(() => {
+                          const dueInDeck = deck.cards ? deck.cards.filter(isCardDueForReview).length : 0;
+                          if (dueInDeck > 0) {
+                            return (
+                              <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-lg border border-emerald-500/30 flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-emerald-500" />
+                                <span>{dueInDeck} مستحق</span>
+                              </span>
+                            );
+                          }
+                          return null;
+                        })()}
+                        <span className="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg">
+                          {deck.cards.length} {language === 'ar' ? 'بطاقة' : 'cards'}
+                        </span>
+                      </div>
                     </div>
 
                     <div>
@@ -696,6 +853,17 @@ export const DeckBuilder: React.FC = () => {
                       <Brain className="w-4 h-4 stroke-[2.5]" />
                       <span>{language === 'ar' ? 'دراسة' : 'Study'}</span>
                     </button>
+
+                    {deck.cards && deck.cards.filter(isCardDueForReview).length > 0 && (
+                      <button
+                        onClick={() => handleStartSRSReview(deck)}
+                        className="py-2.5 px-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-black text-xs transition-all flex items-center justify-center gap-1 cursor-pointer shrink-0"
+                        title="مراجعة البطاقات المستحقة لهذه المجموعة"
+                      >
+                        <Clock className="w-4 h-4 text-emerald-500" />
+                        <span>{language === 'ar' ? 'مراجعة SRS' : 'SRS Review'}</span>
+                      </button>
+                    )}
 
                     <button
                       onClick={() => handleStartQuiz(deck)}
@@ -1120,9 +1288,25 @@ export const DeckBuilder: React.FC = () => {
                     <span>{isFlipped ? 'الوجه الخلفي (الإجابة)' : 'الوجه الأمامي (السؤال)'}</span>
                   </span>
 
-                  <span className="text-xs font-extrabold text-slate-400">
-                    انقر لقلب البطاقة 🔄
-                  </span>
+                  {/* SRS Status Pill */}
+                  {studyDeck.cards[currentCardIndex] && (
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                        studyDeck.cards[currentCardIndex].status === 'mastered'
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                          : studyDeck.cards[currentCardIndex].status === 'learning'
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                          : 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+                      }`}>
+                        {studyDeck.cards[currentCardIndex].status === 'mastered' ? '⭐ متقن' : studyDeck.cards[currentCardIndex].status === 'learning' ? '⏳ قيد التعلم' : '✨ جديدة'}
+                      </span>
+                      {studyDeck.cards[currentCardIndex].nextReviewDate && (
+                        <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-[10px] font-bold border border-slate-700">
+                          📅 {studyDeck.cards[currentCardIndex].nextReviewDate}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Card Main Content Text */}
@@ -1187,22 +1371,45 @@ export const DeckBuilder: React.FC = () => {
                   <span>السابقة</span>
                 </button>
 
-                {/* Self Evaluation Mastery Buttons */}
-                <div className="flex items-center gap-2">
+                {/* SRS 3-Level Evaluation Buttons (Hard, Medium, Easy) */}
+                <div className="flex items-center gap-2 flex-wrap justify-center">
                   <button
-                    onClick={() => handleMarkNeedsReview(studyDeck.cards[currentCardIndex].id)}
-                    className="py-2.5 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 font-black text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                    type="button"
+                    onClick={() => handleRateSRSCard(studyDeck.cards[currentCardIndex].id, 'hard')}
+                    className="py-2.5 px-3.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 font-black text-xs transition-all cursor-pointer flex items-center gap-1.5 hover:scale-105"
+                    title="صعب / لم تتذكر جيداً - مراجعة غداً (+1d)"
                   >
-                    <XCircle className="w-4 h-4" />
-                    <span>أحتاج مراجعة</span>
+                    <XCircle className="w-4 h-4 text-rose-500" />
+                    <div className="flex flex-col items-start text-right">
+                      <span>صعب (Hard)</span>
+                      <span className="text-[9px] opacity-80 font-mono">غداً (+1d)</span>
+                    </div>
                   </button>
 
                   <button
-                    onClick={() => handleMarkMastered(studyDeck.cards[currentCardIndex].id)}
-                    className="py-2.5 px-4 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-black text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                    type="button"
+                    onClick={() => handleRateSRSCard(studyDeck.cards[currentCardIndex].id, 'medium')}
+                    className="py-2.5 px-3.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-black text-xs transition-all cursor-pointer flex items-center gap-1.5 hover:scale-105"
+                    title="جيد / تذكرت بصعوبة متوسطة - مراجعة بعد عدة أيام"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>أتقنت البطاقة</span>
+                    <Clock className="w-4 h-4 text-amber-500" />
+                    <div className="flex flex-col items-start text-right">
+                      <span>متوسط (Medium)</span>
+                      <span className="text-[9px] opacity-80 font-mono">بعد +6d</span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRateSRSCard(studyDeck.cards[currentCardIndex].id, 'easy')}
+                    className="py-2.5 px-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-black text-xs transition-all cursor-pointer flex items-center gap-1.5 hover:scale-105"
+                    title="سهل / تذكرت بسهولة ووضوح - مراجعة بعد فترة طويلة"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <div className="flex flex-col items-start text-right">
+                      <span>سهل (Easy)</span>
+                      <span className="text-[9px] opacity-80 font-mono">متقن (+10d)</span>
+                    </div>
                   </button>
                 </div>
 
@@ -1243,6 +1450,14 @@ export const DeckBuilder: React.FC = () => {
           ) : null}
 
         </div>
+      )}
+
+      {/* MODE 7: CARD MASTERY PROGRESS DASHBOARD (RECHARTS) */}
+      {mode === 'mastery' && (
+        <DeckMasteryDashboard
+          onStartStudyDeck={(deck) => handleStartStudy(deck)}
+          onNavigateToBuilder={() => setMode('list')}
+        />
       )}
 
       {/* MODE 4: INTERACTIVE QUIZ MODE */}

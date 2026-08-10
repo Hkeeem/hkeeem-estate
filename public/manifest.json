@@ -1,0 +1,24 @@
+{
+  "short_name": "منصة حكيم",
+  "name": "منصة حكيم العقارية الذكية | Hakeem AI Real Estate Platform",
+  "description": "منصة عقارية متكاملة لتحليل الأسعار، إدارة العروض، الملاحة المباشرة بخرائط قوقل، ومتجر حكيم الذكي",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl"
+}

@@ -258,22 +258,50 @@ export const AIMortgageCalculator: React.FC<AIMortgageCalculatorProps> = ({
           </div>
 
           {/* Down Payment Control */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <label className="font-bold text-slate-700 dark:text-slate-300">
-                الدفعة الأولى ({downPaymentPercent}%):
+              <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                <Percent className="w-3.5 h-3.5 text-emerald-500" />
+                <span>الدفعة الأولى:</span>
               </label>
-              <span className="font-bold text-slate-900 dark:text-white">
-                {formatSAR(downPaymentAmount)} ر.س
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <input
+                    type="number"
+                    min={0}
+                    max={90}
+                    value={downPaymentPercent}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setDownPaymentPercent(Math.min(90, Math.max(0, val)));
+                    }}
+                    className="w-12 text-center font-black text-xs text-emerald-600 dark:text-emerald-400 bg-transparent focus:outline-none"
+                  />
+                  <span className="text-xs font-bold text-slate-500">%</span>
+                </div>
+                <span className="font-bold text-slate-900 dark:text-white">
+                  ({formatSAR(downPaymentAmount)} ر.س)
+                </span>
+              </div>
             </div>
+
+            <input
+              type="range"
+              min={5}
+              max={70}
+              step={1}
+              value={downPaymentPercent}
+              onChange={(e) => setDownPaymentPercent(Number(e.target.value))}
+              className="w-full accent-emerald-600 cursor-pointer"
+            />
+
             <div className="grid grid-cols-4 gap-2">
               {[10, 15, 20, 30].map((pct) => (
                 <button
                   type="button"
                   key={pct}
                   onClick={() => setDownPaymentPercent(pct)}
-                  className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                     downPaymentPercent === pct
                       ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
                       : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
@@ -286,22 +314,50 @@ export const AIMortgageCalculator: React.FC<AIMortgageCalculatorProps> = ({
           </div>
 
           {/* Loan Tenure Years */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <label className="font-bold text-slate-700 dark:text-slate-300">
-                مدة التمويل (بالسنوات):
+              <label className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-emerald-500" />
+                <span>مدة التمويل (بالسنوات):</span>
               </label>
-              <span className="font-black text-slate-900 dark:text-white">
-                {loanTermYears} سنة ({loanTermYears * 12} شهر)
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={loanTermYears}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setLoanTermYears(Math.min(30, Math.max(1, val)));
+                    }}
+                    className="w-12 text-center font-black text-xs text-slate-900 dark:text-white bg-transparent focus:outline-none"
+                  />
+                  <span className="text-xs font-bold text-slate-500">سنة</span>
+                </div>
+                <span className="text-xs font-bold text-slate-500">
+                  ({loanTermYears * 12} شهر)
+                </span>
+              </div>
             </div>
+
+            <input
+              type="range"
+              min={1}
+              max={30}
+              step={1}
+              value={loanTermYears}
+              onChange={(e) => setLoanTermYears(Number(e.target.value))}
+              className="w-full accent-emerald-600 cursor-pointer"
+            />
+
             <div className="grid grid-cols-5 gap-1.5">
               {[10, 15, 20, 25, 30].map((term) => (
                 <button
                   type="button"
                   key={term}
                   onClick={() => setLoanTermYears(term)}
-                  className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                     loanTermYears === term
                       ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
                       : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'

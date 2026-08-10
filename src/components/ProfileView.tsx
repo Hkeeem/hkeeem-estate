@@ -126,14 +126,14 @@ export const ProfileView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-black text-sm text-slate-900 dark:text-white">
-                متجر الحكيمي الإلكتروني (Alhkmy Store)
+                متجر حكيم AI (Hakeem AI Store)
               </h3>
               <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-black">
                 جديد
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              تصفح العروض والمنتجات والدورات والخدمات التقييمية الخاصة بمتجر الحكيمي
+              تصفح العروض والمنتجات والحلول الذكية الخاصة بمتجر حكيم AI
             </p>
           </div>
         </div>

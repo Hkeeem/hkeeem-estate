@@ -1,8 +1,22 @@
 node_modules/
 build/
-dist/
+# dist/
 coverage/
 .DS_Store
 *.log
 .env*
 !.env.example
+.vite/
+.cache/
+.tmp/
+tmp/
+*.map
+*.cjs.map
+*.js.map
+*.tar.gz
+*.zip
+*.iso
+.git/
+.idea/
+.vscode/
+

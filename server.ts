@@ -1,13 +1,9 @@
 import express from "express";
 import path from "path";
-import { fileURLToPath } from "url";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = 3000;
@@ -435,6 +431,87 @@ app.post("/api/price-predictor", async (req, res) => {
         { feature: "المواصفات والتجهيزات", impactPercent: 3.8, description: "التشطيب الحديث والمميزات ترفع جاذبية العقار للمستثمرين" }
       ],
       recommendation: "يُنصح بالشراء أو الاحتفاظ بالعقار لفترة 3 إلى 5 سنوات لتحقيق أفضل عائد رأسمالي مالي ممكن."
+    });
+  }
+});
+
+// 6. AI Flashcard Deck Generator (توليد بطاقات تعليمية بالذكاء الاصطناعي)
+app.post("/api/generate-deck", async (req, res) => {
+  try {
+    const { topic, cardCount = 5 } = req.body;
+    if (!topic || topic.trim().length < 2) {
+      return res.status(400).json({ error: "يرجى كتابة موضوع أو عنوان لمجموعة البطاقات التعليمية" });
+    }
+
+    const ai = getAiClient();
+    const prompt = `أنت خبير إعداد المناهج والبطاقات التعليمية الاحترافية (Flashcards).
+قم بتوليد مجموعة بطاقات تعليمية مخصصة وعالية الجودة باللغة العربية حول الموضوع التالي:
+"${topic}"
+
+المطلوب إرجاع تنسيق JSON يحتوي على:
+- title: عنوان ممتاز ومحدد للمجموعة باللغة العربية (مثال: "بطاقات: ${topic}")
+- category: تصنيف مناسب إما "عقارات وتقييم", "الأنظمة والتراخيص", "الاستثمار والمالية", "مصطلحات لغوية", أو "عام"
+- description: وصف مختصر وشامل للمجموعة من 1-2 جملة
+- cards: مصفوفة تحتوي على ${cardCount} بطاقة تعليمية، كل بطاقة تتضمن:
+  * front: السؤال أو المصطلح أو المفهوم الأساسي للوجه الأمامي
+  * back: الإجابة الشاملة والدقيقة أو الشرح التوضيحي للوجه الخلفي
+  * hint: تلميح مساند ذكي ومختصر يساعد على التذكر`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            title: { type: Type.STRING },
+            category: { type: Type.STRING },
+            description: { type: Type.STRING },
+            cards: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  front: { type: Type.STRING },
+                  back: { type: Type.STRING },
+                  hint: { type: Type.STRING }
+                },
+                required: ["front", "back"]
+              }
+            }
+          },
+          required: ["title", "category", "description", "cards"]
+        }
+      }
+    });
+
+    const result = JSON.parse(response.text || "{}");
+    res.json(result);
+  } catch (error: any) {
+    console.error("Generate Deck API error:", error);
+    const topicText = req.body.topic || "الموضوع المحدد";
+    res.json({
+      title: `بطاقات تعليمية: ${topicText}`,
+      category: "عقارات وتقييم",
+      description: `مجموعة بطاقات تعليمية شامله لمراجعة ودراسة ${topicText}`,
+      cards: [
+        {
+          front: `ما هي المفاهيم الأساسية المتعلقة بـ ${topicText}؟`,
+          back: `يتضمن ${topicText} مجموعة من القواعد والأسس العملية والتحليلية المعتمدة لتقييم وفهم عناصر هذا المجال بدقة.`,
+          hint: "ركز على التعاريف الرئيسية والقواعد العامة"
+        },
+        {
+          front: `ما هي أهم العوامل المؤثرة في ${topicText}؟`,
+          back: "العوامل الاقتصادية والتنظيمية، حركات العرض والطلب، والبيئة التشغيلية والموقع.",
+          hint: "تأثير العوامل المباشرة وغير المباشرة"
+        },
+        {
+          front: `كيف يتم تطبيق مفاهيم ${topicText} في الممارسات اليومية؟`,
+          back: "عن طريق الدراسة الميدانية، استخدام أدوات التحليل الحديثة، والاستعانة بالمعايير المهنية المعتمدة.",
+          hint: "التطبيق الميداني المعتمد"
+        }
+      ]
     });
   }
 });

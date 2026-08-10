@@ -56,7 +56,7 @@ export const Sidebar: React.FC = () => {
       title: 'أدوات وتحليلات السوق الذكية',
       items: [
         { id: 'statistics' as ViewTab, label: 'مؤشرات وتقارير السوق', icon: LineChart, badge: 'AI', desc: 'تحليل أسعار أمتار الأحياء والنمو' },
-        { id: 'alhkmy_store' as ViewTab, label: 'متجر حكيم الذكي', icon: Store, badge: 'جديد', desc: 'خدمات التقييم والتسويق الاحترافي والحلول الذكية' },
+        { id: 'alhkmy_store' as ViewTab, label: 'متجر حكيم AI', icon: Store, badge: 'جديد', desc: 'عروض عقارية وحلول ذكية ومنتجات متقدمة' },
         { id: 'saudi_services' as ViewTab, label: 'المنصات والخدمات الحكومية', icon: Landmark, badge: 'معتمد', desc: 'سكني، إيجار، بلدي، وافي، الملاك' },
         { id: 'deck_builder' as ViewTab, label: 'البطاقات واختبارات المعرفة', icon: BookOpen, badge: `${studyStreak} أيام 🔥`, desc: 'منشئ البطاقات التقييمية ومراجعة الأنظمة' },
         { id: 'dashboard' as ViewTab, label: 'لوحة التحكم والمؤشرات', icon: LayoutDashboard, badge: 'إدارة', desc: 'إحصائيات المنصة والعمليات' },
@@ -94,7 +94,7 @@ export const Sidebar: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <span>منصة الحكمي</span>
+                    <span>منصة حكيم</span>
                     <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black border border-emerald-500/20">
                       AI 2026
                     </span>
@@ -212,7 +212,7 @@ export const Sidebar: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="font-extrabold text-xs text-white">
-                    مساعد الحكمي العقاري الذكي
+                    مساعد حكيم العقاري الذكي
                   </h4>
                   <p className="text-[10px] text-slate-300">
                     استفسر عن التقييم، التمويل، وأنظمة عقار
@@ -274,7 +274,7 @@ export const Sidebar: React.FC = () => {
 
             <div className="text-center pt-1">
               <span className="text-[10px] text-slate-400 dark:text-slate-600 block">
-                تطبيق الحكمي العقاري v2.6 • معتمد وموثق
+                تطبيق حكيم العقاري v2.6 • معتمد وموثق
               </span>
             </div>
 
